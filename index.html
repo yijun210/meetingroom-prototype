@@ -1,0 +1,845 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MeetingRoom 情境原型｜UI Flow v1.3 × GUI</title>
+<meta name="claude:search" content="可點擊的會議室預約介面原型，畫面是大型觸控螢幕的桌面與深色對話框。左側列出情境任務（預約會議、查看本週會議、綁定空間），照步驟操作就能走完整條流程，並可切換身分、網路與綁定狀態。另有流程規則頁，標出哪些行為照規格、哪些是推定待確認。">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500&family=Roboto:wght@400;500&display=swap">
+<style>
+  :root {
+    --bq-white: #fff;
+    --bq-gray-5: #959595;
+    --bq-gray-8: #3b3b3b;
+    --bq-gray-9: #333;
+    --bq-gray-10: #1b1b1b;
+    --bq-color-dialog-fill: rgba(0, 0, 0, .9);
+    --bq-color-dialog-section-fill: var(--bq-gray-8);
+    --bq-color-dialog-basic-overlay: rgba(0, 0, 0, .5);
+    --bq-color-dialog-basic-header-underline: rgba(255, 255, 255, .3);
+    --bq-color-list-divider: rgba(255, 255, 255, .1);
+    --bq-color-text-field-border: var(--bq-gray-5);
+    --bq-color-text-field-label: var(--bq-gray-5);
+    --bq-color-btn-primary-fill: #007e78;
+    --bq-color-behavior-selected-1: #19baba;
+    --bq-color-behavior-selected-2: #007e78;
+    --bq-color-behavior-hover: rgba(25, 186, 186, .15);
+    --bq-color-status-error: #ee685e;
+    --bq-color-toast-fill: var(--bq-gray-10);
+    --disabled-fill: rgba(255, 255, 255, .15);
+    --disabled-text: rgba(255, 255, 255, .3);
+    --side-w: 340px;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { display: flex; background: #1b1b1b; color: #f2f2f2; font-family: Roboto, "Noto Sans TC", sans-serif; overflow: hidden; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  [hidden] { display: none !important; }
+
+  /* ── 說明側欄（不是產品介面） ── */
+  .side { width: var(--side-w); flex: none; height: 100%; overflow-y: auto; padding: 22px 20px 40px; background: #242424; border-right: 1px solid #3b3b3b; font-size: 14px; line-height: 1.5; }
+  .side h1 { margin: 0 0 2px; font-size: 18px; font-weight: 500; }
+  .side .sub { margin: 0 0 16px; color: #b5b5b5; font-size: 13px; }
+  .side h2 { margin: 22px 0 8px; font-size: 12px; font-weight: 500; color: #959595; letter-spacing: .04em; }
+  .tabs { display: flex; gap: 4px; margin-bottom: 4px; }
+  .tabs button { flex: 1; padding: 7px 0; border: 1px solid #3b3b3b; border-radius: 6px; background: none; color: #b5b5b5; font-size: 13px; }
+  .tabs button[aria-selected="true"] { background: #333; color: #fff; border-color: #757575; }
+  .tasks { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .task { border: 1px solid #3b3b3b; border-radius: 8px; background: #1f1f1f; }
+  .task > button { width: 100%; display: flex; gap: 8px; align-items: flex-start; padding: 9px 10px; border: 0; background: none; text-align: left; }
+  .task .no { flex: none; width: 22px; color: #959595; font-variant-numeric: tabular-nums; }
+  .task .t { flex: 1; }
+  .task .tag { flex: none; padding: 0 6px; border-radius: 4px; font-size: 11px; line-height: 18px; background: #333; color: #b5b5b5; }
+  .task.done .tag { background: #12352a; color: #7fe0b6; }
+  .task.active { border-color: #19baba; }
+  .task .steps { margin: 0; padding: 0 12px 10px 40px; color: #cccccc; font-size: 13px; }
+  .task .steps li + li { margin-top: 2px; }
+  .task .goal { padding: 0 12px 10px 40px; color: #7fe0b6; font-size: 12px; }
+  .group { margin: 12px 0 4px; color: #959595; font-size: 12px; }
+  .now { padding: 10px 12px; border-radius: 6px; background: #1b1b1b; display: grid; gap: 2px; }
+  .now b { font-weight: 500; }
+  .now .k { color: #959595; display: inline-block; width: 64px; }
+  .sim { display: grid; gap: 8px; }
+  .sim label { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+  .sim select { flex: 1; padding: 5px 6px; border: 1px solid #4a4a4a; border-radius: 6px; background: #2e2e2e; color: inherit; font: inherit; }
+  .sim .row { display: flex; gap: 8px; align-items: center; }
+  .sim .row > span { width: 72px; color: #b5b5b5; flex: none; }
+  .open-btn { width: 100%; padding: 8px 10px; border: 1px solid #4a4a4a; border-radius: 6px; background: #2e2e2e; text-align: left; }
+  .open-btn:hover { background: #383838; }
+  .log { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; color: #cccccc; font-size: 13px; }
+  .log li:first-child { color: #fff; }
+  .rules { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; font-size: 13px; color: #cccccc; }
+  .rules li { padding: 8px 10px; border-radius: 6px; background: #1f1f1f; border-left: 3px solid #555; }
+  .rules li.guess { border-left-color: #ff8a3d; }
+  .rules li.open { border-left-color: #e2342a; }
+  .rules li.done { border-left-color: #19baba; }
+  .rules b { font-weight: 500; color: #fff; }
+  .ev { display: inline-block; margin-right: 6px; padding: 0 5px; border-radius: 4px; font-size: 11px; vertical-align: 1px; }
+  .ev-rule { background: #12352a; color: #7fe0b6; }
+  .ev-guess { background: #4a3a1a; color: #ffb86b; }
+  .ev-open { background: #4a1f1f; color: #ff9a92; }
+  .ev-done { background: #0f3a3a; color: #7fe6e6; }
+  .note { color: #959595; font-size: 12px; }
+  .hint { position: absolute; left: 50%; top: 24px; transform: translateX(-50%); z-index: 30; max-width: 1100px; padding: 14px 24px; border-radius: 10px; background: #4a3a1a; border: 1px solid #ff8a3d; color: #ffd9b0; font-size: 22px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .hint.on { opacity: 1; }
+  .hot .hotspot { outline: 3px dashed #ff4fa3; outline-offset: -3px; }
+
+  /* ── 舞台：1920×1080，整體縮放 ── */
+  .viewport { position: relative; flex: 1; min-width: 0; height: 100%; overflow: hidden; }
+  .scaler { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: center; }
+  .stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #000; color: #fff; -webkit-font-smoothing: antialiased; line-height: 1.172; }
+  .stage > img.bg { position: absolute; inset: 0; width: 1920px; height: 1080px; display: block; user-select: none; -webkit-user-drag: none; }
+  /* MeetingRoom widget（桌面小工具，照 Corp Launcher 母體 17416:126436） */
+  .wg { position: absolute; left: 1172px; top: 493px; width: 490px; height: 342px; display: flex; flex-direction: column; padding: 0 24px; border-radius: 20px; background: rgba(0, 0, 0, .4); color: #fff; text-shadow: 0 1px 4px rgba(0, 0, 0, .25); cursor: pointer; text-align: left; }
+  .wg .item { flex: 1; display: flex; align-items: center; gap: 16px; padding: 0 0 0 20px; position: relative; min-height: 0; }
+  .wg .item + .item { border-top: 1px solid rgba(255, 255, 255, .15); }
+  .wg .txt { flex: 1; min-width: 0; }
+  .wg .cur { color: #25ffff; font-size: 18px; margin-bottom: 6px; }
+  .wg .dot { position: absolute; left: 4px; width: 8px; height: 8px; border-radius: 50%; background: #e2342a; }
+  .wg .t1 { font-size: 32px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .wg .d1 { margin-top: 8px; font-size: 24px; font-weight: 500; color: #f2f2f2; }
+  .wg .b1 { margin-top: 10px; font-size: 16px; font-weight: 500; color: #f2f2f2; }
+  .wg .t2 { font-size: 28px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .wg .d2 { margin-top: 8px; font-size: 20px; color: #f2f2f2; }
+  .wg .b2 { margin-top: 8px; font-size: 14px; color: #f2f2f2; }
+  .wg .join { flex: none; width: 120px; height: 52px; border: 0; border-radius: 100px; background: rgba(0, 0, 0, .4); box-shadow: 0 2px 8px rgba(0, 0, 0, .2); font-size: 24px; }
+  .wg .center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 0 0 6px; text-align: center; }
+  .wg .center h4 { margin: 0; font-size: 28px; font-weight: 500; }
+  .wg .center p { margin: 0; font-size: 20px; line-height: 1.2; }
+  .wg .center .lk { margin-top: 8px; padding: 6px 16px; border: 0; border-radius: 4px; background: var(--bq-color-btn-primary-fill); font-size: 16px; text-shadow: none; }
+  .wg .warn { flex: none; margin: 16px 0 -4px; font-size: 14px; color: #ffcf6b; }
+  .catcher { position: absolute; inset: 0; z-index: 5; }
+  .scrim { position: absolute; inset: 0; z-index: 15; background: var(--bq-color-dialog-basic-overlay); }
+
+  /* b_dialog_custom */
+  .dlg { position: absolute; z-index: 10; left: 720px; width: 480px; display: flex; flex-direction: column; border-radius: 20px; background: var(--bq-color-dialog-fill); box-shadow: 0 4px 20px rgba(0, 0, 0, .5); }
+  .anim { animation: pop .18s ease-out; }
+  .dlg.h640 { top: 220px; height: 640px; }
+  .dlg.h720 { top: 180px; height: 720px; }
+  @keyframes pop { from { opacity: 0; transform: scale(.97); } to { opacity: 1; transform: none; } }
+  .hd { position: relative; flex: none; height: 64px; margin: 0 20px; display: flex; align-items: center; justify-content: center; border-bottom: 1px solid var(--bq-color-dialog-basic-header-underline); font-size: 20px; }
+  .hd .back { position: absolute; left: -4px; top: 10px; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 8px; background: none; }
+  .hd .back:hover, .icon-in:hover { background: var(--bq-color-behavior-hover); }
+  .body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .center-msg { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; padding: 0 44px 64px; text-align: center; font-size: 16px; color: rgba(255, 255, 255, .85); }
+
+  .list-row { display: flex; align-items: center; justify-content: space-between; min-height: 72px; margin: 0 20px; padding: 0 10px; border: 0; border-bottom: 1px solid var(--bq-color-list-divider); background: none; font-size: 18px; text-align: left; }
+  .list-row:hover { background: var(--bq-color-behavior-hover); }
+  .mtg { flex: none; padding: 14px 40px; border-bottom: 1px solid var(--bq-color-list-divider); }
+  .mtg.new { background: var(--bq-color-behavior-hover); box-shadow: inset 4px 0 0 var(--bq-color-behavior-selected-1); }
+  .mtg .tt { font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mtg .tm { margin-top: 6px; font-size: 14px; color: rgba(255, 255, 255, .7); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .scroll { flex: 1; min-height: 0; overflow-y: auto; padding-bottom: 20px; scrollbar-width: thin; scrollbar-color: #5a5a5a transparent; }
+
+  /* buttons */
+  .btns { flex: none; display: flex; justify-content: center; gap: 20px; padding: 28px 24px 30px; }
+  .btn { min-width: 110px; height: 52px; padding: 0 28px; border-radius: 8px; font-size: 20px; }
+  .btn.sec { border: 1.5px solid var(--bq-white); background: none; }
+  .btn.sec:hover { background: var(--bq-color-behavior-hover); }
+  .btn.pri { border: 0; background: var(--bq-color-btn-primary-fill); }
+  .btn.pri:disabled { background: var(--disabled-fill); color: var(--disabled-text); cursor: not-allowed; }
+  .btn.outline-sm { min-width: 0; height: 44px; padding: 0 28px; border: 1.5px solid var(--bq-white); background: none; font-size: 18px; }
+
+  /* Book a meeting */
+  .form { flex: 1; min-height: 0; overflow-y: auto; padding: 20px 20px 0; display: flex; flex-direction: column; gap: 14px; scrollbar-width: none; }
+  .booking-for { padding: 16px 16px 18px; border-radius: 8px; background: var(--bq-color-dialog-section-fill); }
+  .booking-for .l { font-size: 12px; color: rgba(255, 255, 255, .8); }
+  .booking-for .n { margin-top: 4px; font-size: 20px; font-weight: 500; }
+  .booking-for .m { margin-top: 4px; font-size: 13px; color: rgba(255, 255, 255, .8); }
+  .field label, .field .lbl { display: block; margin-bottom: 6px; font-size: 13px; color: var(--bq-color-text-field-label); }
+  .box { position: relative; display: flex; align-items: center; height: 56px; padding: 0 12px 0 16px; border: 1px solid var(--bq-color-text-field-border); border-radius: 8px; background: none; width: 100%; font-size: 18px; text-align: left; }
+  .box:hover, .box:focus-within { border-color: var(--bq-white); }
+  .box.err { border-color: var(--bq-color-status-error); }
+  .box input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: #fff; font: inherit; }
+  .box input::placeholder { color: rgba(255, 255, 255, .5); }
+  .box .ic { margin-left: auto; display: grid; place-items: center; }
+  .sup { display: flex; justify-content: space-between; gap: 12px; margin-top: 4px; min-height: 16px; font-size: 12px; color: rgba(255, 255, 255, .6); }
+  .sup .e { color: var(--bq-color-status-error); }
+  .sup .c { margin-left: auto; flex: none; }
+  .sup.has-err .c { color: var(--bq-color-status-error); }
+  .times { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .booked { font-size: 13px; color: rgba(255, 255, 255, .85); padding-bottom: 8px; }
+  .booked div + div { margin-top: 4px; color: rgba(255, 255, 255, .7); }
+
+  /* pickers */
+  .picker { position: absolute; z-index: 20; border-radius: 20px; background: var(--bq-gray-10); box-shadow: 0 4px 20px rgba(0, 0, 0, .6); padding: 20px 24px; }
+  .picker .cap { font-size: 13px; color: rgba(255, 255, 255, .7); }
+  .picker .actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+  .picker .actions .tb { padding: 10px 14px; border: 0; border-radius: 8px; background: none; font-size: 20px; }
+  .picker .actions .tb:hover { background: var(--bq-color-behavior-hover); }
+  .picker .actions .lead { margin-right: auto; }
+  .date-pk { left: 760px; top: 270px; width: 400px; }
+  .date-pk .big { margin: 22px 0 14px; font-size: 32px; }
+  .date-pk .bar { display: flex; align-items: center; justify-content: space-between; margin: 0 -24px; padding: 12px 24px 4px; border-top: 1px solid var(--bq-color-dialog-basic-header-underline); font-size: 14px; color: rgba(255, 255, 255, .8); }
+  .date-pk .nav { display: flex; gap: 4px; }
+  .date-pk .nav button { width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 50%; background: none; }
+  .date-pk .nav button:disabled { opacity: .25; cursor: default; }
+  .grid7 { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 4px; text-align: center; }
+  .grid7 .dow { height: 36px; line-height: 36px; font-size: 14px; font-weight: 500; }
+  .grid7 button { justify-self: center; width: 42px; height: 42px; border: 0; border-radius: 50%; background: none; font-size: 15px; }
+  .grid7 button:hover:not(:disabled) { background: var(--bq-color-behavior-hover); }
+  .grid7 button.sel { background: var(--bq-color-behavior-selected-2); }
+  .grid7 button.today:not(.sel) { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .6); }
+  .grid7 button:disabled { color: rgba(255, 255, 255, .25); cursor: default; }
+  .time-pk { left: 776px; top: 280px; width: 368px; }
+  .time-pk.input { top: 400px; }
+  .hm { display: flex; align-items: center; gap: 8px; margin-top: 18px; }
+  .hm .seg { width: 104px; height: 80px; border: 2px solid transparent; border-radius: 8px; background: var(--bq-gray-9); font-size: 52px; display: grid; place-items: center; color: #fff; }
+  .hm .seg.on { border-color: var(--bq-color-behavior-selected-2); background: rgba(0, 126, 120, .3); }
+  .hm input.seg { text-align: center; font: inherit; font-size: 52px; outline: 0; }
+  .hm .colon { font-size: 48px; }
+  .ampm { margin-left: 4px; width: 52px; height: 80px; border: 1px solid #959595; border-radius: 8px; overflow: hidden; display: grid; grid-template-rows: 1fr 1fr; }
+  .ampm button { border: 0; background: none; font-size: 16px; }
+  .ampm button.on { background: var(--bq-color-behavior-selected-2); }
+  .hm-lbl { display: flex; gap: 120px; margin-top: 16px; font-size: 13px; color: rgba(255, 255, 255, .7); }
+  .dial { position: relative; width: 256px; height: 256px; margin: 26px auto 0; border-radius: 50%; background: var(--bq-gray-8); }
+  .dial .n { position: absolute; width: 48px; height: 48px; margin: -24px 0 0 -24px; border: 0; border-radius: 50%; background: none; font-size: 16px; z-index: 2; }
+  .dial .n.on { background: var(--bq-color-behavior-selected-2); }
+  .dial .hand { position: absolute; left: 128px; top: 128px; height: 2px; background: var(--bq-color-behavior-selected-2); transform-origin: 0 50%; z-index: 1; }
+  .dial .pin { position: absolute; left: 124px; top: 124px; width: 8px; height: 8px; border-radius: 50%; background: var(--bq-color-behavior-selected-2); }
+  .icon-in { width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 8px; background: none; }
+
+  /* Link room or space */
+  .filters { flex: none; display: flex; gap: 8px; padding: 18px 20px 10px; overflow: hidden; }
+  .chip { flex: none; max-width: 170px; height: 36px; display: flex; align-items: center; gap: 4px; padding: 0 10px 0 14px; border: 1px solid var(--bq-white); border-radius: 100px; background: none; font-size: 14px; white-space: nowrap; }
+  .chip span { overflow: hidden; text-overflow: ellipsis; }
+  .chip.on { border-color: var(--bq-color-behavior-selected-2); background: var(--bq-color-behavior-selected-2); }
+  .chip[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .menu { position: absolute; z-index: 12; top: 118px; min-width: 220px; max-height: 300px; overflow-y: auto; padding: 8px 0; border-radius: 8px; background: var(--bq-gray-8); box-shadow: 0 2px 12px rgba(0, 0, 0, .5); }
+  .menu button { width: 100%; display: flex; align-items: center; gap: 12px; padding: 13px 18px; border: 0; background: none; font-size: 16px; text-align: left; white-space: nowrap; }
+  .menu button:hover { background: var(--bq-color-behavior-hover); }
+  .menu .ck { width: 18px; flex: none; }
+  .room { display: flex; align-items: center; gap: 14px; width: calc(100% - 40px); margin: 0 20px; padding: 12px 10px; border: 0; border-bottom: 1px solid var(--bq-color-list-divider); background: none; text-align: left; }
+  .room:hover { background: var(--bq-color-behavior-hover); }
+  .radio { flex: none; width: 20px; height: 20px; border: 2px solid #fff; border-radius: 50%; display: grid; place-items: center; }
+  .room.on .radio { border-color: var(--bq-color-behavior-selected-1); }
+  .room.on .radio::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--bq-color-behavior-selected-1); }
+  .room .nm { font-size: 17px; }
+  .room .loc { margin-top: 3px; font-size: 13px; color: rgba(255, 255, 255, .7); }
+  .room .cap { margin-left: auto; display: flex; align-items: center; gap: 6px; font-size: 14px; color: rgba(255, 255, 255, .8); }
+  .empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding-bottom: 40px; font-size: 16px; }
+  .empty .txtbtn { border: 0; background: none; font-size: 18px; font-weight: 500; padding: 8px 12px; border-radius: 8px; }
+  .empty .txtbtn:hover { background: var(--bq-color-behavior-hover); }
+  .confirm { padding: 20px; }
+  .confirm .card { padding: 16px; border-radius: 8px; background: var(--bq-color-dialog-section-fill); }
+  .confirm .card .l { font-size: 12px; color: rgba(255, 255, 255, .8); }
+  .confirm .card .n { margin-top: 4px; font-size: 20px; font-weight: 500; }
+  .confirm .card .m { margin-top: 4px; font-size: 13px; color: rgba(255, 255, 255, .8); }
+  .confirm p { margin: 14px 2px 0; font-size: 14px; color: rgba(255, 255, 255, .75); line-height: 1.45; }
+
+  /* b_dialog_basic（錯誤） */
+  .alert { position: absolute; z-index: 20; left: 720px; top: 398px; width: 480px; border-radius: 20px; background: var(--bq-color-dialog-fill); box-shadow: 0 4px 20px rgba(0, 0, 0, .5); }
+  .alert h3 { margin: 0 20px; padding: 20px 0; border-bottom: 1px solid var(--bq-color-dialog-basic-header-underline); font-size: 20px; font-weight: 400; text-align: center; }
+  .alert p { margin: 0; padding: 36px 44px 20px; font-size: 18px; text-align: center; line-height: 1.4; }
+  .alert .btns { padding: 28px 24px 36px; }
+
+  /* t_toast */
+  .toast { position: absolute; z-index: 25; left: 50%; bottom: 120px; transform: translate(-50%, 12px); padding: 24px 32px; border-radius: 8px; background: var(--bq-color-toast-fill); box-shadow: 0 4px 16px rgba(0, 0, 0, .5); font-size: 18px; opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; white-space: nowrap; }
+  .toast.on { opacity: 1; transform: translate(-50%, 0); }
+</style>
+</head>
+<body>
+
+<aside class="side">
+  <h1>MeetingRoom 情境原型</h1>
+  <p class="sub">UI Flow v1.3 × Meeting room GUI｜在右邊畫面直接操作</p>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" data-tab="tasks" aria-selected="true">情境任務</button>
+    <button role="tab" data-tab="rules" aria-selected="false">流程規則</button>
+  </div>
+
+  <div id="tabTasks">
+    <p class="note">點一個任務，畫面會切到那個情境的起點（身分、綁定狀態都幫你設好）。照步驟操作，達成目標會自動標「完成」。</p>
+    <div id="tasks"></div>
+  </div>
+
+  <div id="tabRules" hidden>
+    <p class="note"><span class="ev ev-rule">UI Flow</span>照 UI Flow 文字規則做　<span class="ev ev-guess">推定</span>UI Flow 沒寫，我補的合理做法，待你確認　<span class="ev ev-open">待決定</span>沒做進原型，需要先拍板　<span class="ev ev-done">已定案</span>討論後定下的規則</p>
+    <ul class="rules" id="rules"></ul>
+  </div>
+
+  <h2>現在的狀態</h2>
+  <div class="now" id="now"></div>
+
+  <h2>模擬條件（畫面上點不到的）</h2>
+  <div class="sim">
+    <button class="open-btn" id="openBtn">開啟 MeetingRoom（＝點桌面 App icon）</button>
+    <div class="row"><span>登入身分</span><select id="role"></select></div>
+    <label><input type="checkbox" id="linked"> 機台已綁定空間</label>
+    <label><input type="checkbox" id="net" checked> 網路正常</label>
+    <div class="row"><span>本週預約</span><select id="weekMode"><option value="normal">照預約資料</option><option value="none">沒有預約</option><option value="long">名稱超長</option></select></div>
+    <label><input type="checkbox" id="failBook"> 下次按 Book 時，空間剛被別人訂走</label>
+    <label><input type="checkbox" id="failLink"> 下次按 Link 時，空間已不開放綁定</label>
+    <label><input type="checkbox" id="hotToggle"> 標出可以點的地方</label>
+    <button class="open-btn" id="resetBtn">全部重來</button>
+  </div>
+
+  <h2>剛剛的操作</h2>
+  <ul class="log" id="log"><li class="note">還沒有操作</li></ul>
+
+  <h2>說明</h2>
+  <p class="note">假設現在是 2026/12/11（五）11:05。桌面背景是 Figma 截圖，只有 MeetingRoom 視窗可以操作。畫面樣式照 Figma「◻️ Meeting room - 編輯與新增」的 Demo 與元件母體，顏色照 Android DS token（dialog-fill 黑 90%、section-fill gray-8、選取 selected-2）。像素以 Figma 為準。</p>
+</aside>
+
+<main class="viewport">
+  <div class="scaler" id="scaler">
+    <div class="stage" id="stage"></div>
+  </div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const NOW = { y: 2026, m: 11, d: 11, min: 11 * 60 + 5 };
+const TODAY = new Date(NOW.y, NOW.m, NOW.d);
+const MAX_DATE = new Date(NOW.y + 3, NOW.m, NOW.d);
+const ROLES = ['Guest', 'Local admin', 'User', 'AMS admin', 'Coordinator', 'Sub admin'];
+const CAN_BOOK = ['User', 'AMS admin', 'Coordinator', 'Sub admin'];
+const CAN_LINK = ['AMS admin', 'Coordinator', 'Sub admin'];
+const CAPS = [['1-5', 1, 5], ['6-10', 6, 10], ['11-20', 11, 20], ['21-50', 21, 50], ['51-100', 51, 100], ['101+', 101, 1e9]];
+const ROOMS = [
+  { n: 'Room1', b: 'BQTW', f: '3F', c: 10 }, { n: 'Room2', b: 'BQTW', f: '3F', c: 5 },
+  { n: 'Room3', b: 'BQTW', f: '3F', c: 20 }, { n: 'Room5', b: 'BQTW', f: '2F', c: 8 },
+  { n: 'Room4', b: 'BQA', f: '1F', c: 30 }, { n: 'Board Room', b: 'BQA', f: '2F', c: 60 },
+  { n: 'Lobby Pod', b: 'BenQ Taipei Headquarters', f: '1F', c: 4 },
+];
+
+const ICON = {
+  back: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 6l-6 6 6 6"/></svg>',
+  chev: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>',
+  chevL: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>',
+  caret: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>',
+  cal: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
+  clock: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+  kbd: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M10 10h.01M13 10h.01M16 10h.01M7 14h10"/></svg>',
+  person: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/></svg>',
+  check: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>',
+};
+
+// ── 流程規則（側欄「流程規則」分頁） ──
+const RULES = [
+  ['rule', '開啟與關閉', '點 App icon 開 MeetingRoom 視窗；點視窗外任何地方關閉。原型裡點桌面右側小工具也能開。'],
+  ['rule', '首頁項目依身分', 'This week’s meetings：所有身分都看得到。Book a meeting：只有 User／AMS admin／Coordinator／Sub admin。'],
+  ['rule', '機台未綁定', 'Local admin／Guest／User 只看到說明文字；AMS admin／Coordinator／Sub admin 多一顆 Link，進入 Link room or space。'],
+  ['rule', 'This week’s meetings', '只列本週、還沒結束的預約，依時間排序、最多 10 筆；沒有就顯示「No upcoming meetings」；斷線顯示「Internet disconnected」。'],
+  ['rule', 'Book a meeting 預設值', '日期帶今天；時間帶「現在所在的整點時段」1 小時（11:05 → 11:00–12:00）。'],
+  ['rule', 'Title 檢查', '必填；含表情或特殊字元 → Invalid format；超過 60 字（含空白）→ Input exceeds…。邊打邊檢查。'],
+  ['done', '沒有 Book 權限時的首頁（12/15 定案）', 'Guest／Local admin 保留 MeetingRoom 首頁，只顯示 This week’s meetings 一列，不直接跳進列表。'],
+  ['done', '不能預約過去的時間（12/15 定案）', '選今天時，Start time 早於當下整點時段（11:05 → 早於 11:00）就在 Start time 下方顯示 Invalid time.，Book 不能按。用整點時段而不是 11:05，是為了跟「預設帶當下整點時段」一致，打開時不會一開始就報錯。'],
+  ['done', 'Book 填到一半點視窗外（12/15 定案）', '照 UI Flow 直接關閉，填過的內容不保留。'],
+  ['rule', '時間檢查（只顯示一則）', '先判 End 不晚於 Start → Invalid time.；再判與已預約時段重疊 → This room is booked HH:MM - HH:MM。有錯 Book 不能按。'],
+  ['rule', 'Already booked', '列出所選日期已被預約的時段，當天沒有就整段隱藏；換日期即時更新。'],
+  ['rule', 'Book 結果', '成功 → toast「Meeting created.」；失敗 → Space unavailable 對話框，按 OK 回表單、保留已填內容。Cancel／返回 → 不做任何變更回上一頁。'],
+  ['rule', 'Link room or space', '篩選預設不選＝全部；重選 Building 會清掉 Floor/Area；篩完沒結果顯示「No meeting rooms available.」；一次只能選一間，選了 Next 才能按。'],
+  ['rule', 'Link 結果', '成功 → 關閉視窗、toast「Linked to {空間}」，之後不能再開 Link；失敗 → Unable to link，按 OK 回選擇頁、保留篩選並更新列表。'],
+  ['guess', 'Book 成功後回到哪', 'UI Flow 只寫顯示 toast。我做成：關掉 Book a meeting 回 MeetingRoom 首頁，新會議同步出現在 This week’s meetings（原型用底色標出剛建的那筆，產品要不要標示待定）與 Already booked；預約在下週以後則不會出現在本週列表。'],
+  ['guess', 'Book 失敗後的列表', '按 OK 回表單後，把那個時段加進 Already booked，時間欄位會直接亮「This room is booked」，使用者知道要改時間。'],
+  ['guess', 'Link 失敗後的選取', '那間空間從列表移除、選取清空，Next 回到不可按，使用者要重新選。'],
+  ['guess', 'Floor/Area 選項', '只列出所選 Building 底下有的樓層；沒選 Building 時列全部。'],
+  ['guess', '篩選多選', '照 GUI「3F +2」「11-20 seats +1」做成可多選；選 All 清除該項。'],
+  ['guess', 'Time picker', '點時盤選小時後自動切到分鐘（分鐘以 5 分為單位）；左下鍵盤圖示切換輸入模式。'],
+  ['rule', '桌面小工具內容', '只列還沒結束的預約，最多兩筆：正在進行的標「Current」＋紅點，其次是下一場；有線上會議連結才顯示 Join；沒有預約顯示 No upcoming meetings；未綁定顯示 Not linked，管理員多一顆 Link，點了直接進 Link room or space。'],
+  ['guess', '小工具斷線提示的位置', 'UI Flow 只給文案「Unstable internet connection…」，GUI 沒有這個狀態。原型放在小工具最上方一行黃字，預約資料照舊顯示。'],
+  ['guess', '自己建的預約沒有 Join', 'Book a meeting 沒有填線上連結的欄位，所以從面板預約的會議在小工具上不顯示 Join。'],
+  ['guess', 'Link 成功後首頁', '機台變已綁定，桌面小工具換成 Current；有預約權限的身分在首頁會看到 Book a meeting。'],
+  ['open', 'MRS 關閉預約（不顯示情境）', 'UI Flow 1-1 有寫，但 MeetingRoom 首頁 GUI 沒有這個狀態，原型沒做。'],
+  ['open', '斷線時按 Book／Link', 'UI Flow 沒定義；原型目前照正常流程走。'],
+];
+
+// ── 情境任務 ──
+const TASKS = [
+  { g: '預約會議', t: '預約一場會議', setup: { role: 'User', linked: true }, done: 'seenNew',
+    steps: ['點桌面右側的 MeetingRoom 小工具', '點 Book a meeting', 'Title 打會議名稱，時間維持 11:00–12:00', '按 Book，看到「Meeting created.」', '點視窗外關閉，看小工具變成 Current', '再開 This week’s meetings 確認也在列表'], goal: '在本週列表看到剛預約的會議（底色標示）' },
+  { g: '預約會議', t: '標題打了表情符號', setup: { role: 'User', linked: true }, done: 'titleFixed',
+    steps: ['開啟 → Book a meeting', 'Title 打「Weekly sync 🎉」，看錯誤訊息', '把 🎉 刪掉，錯誤消失'], goal: '錯誤出現後再修好' },
+  { g: '預約會議', t: '結束時間選得比開始早', setup: { role: 'User', linked: true }, done: 'invalidTime',
+    steps: ['開啟 → Book a meeting', '點 End time，選 9 點、00 分、AM', '按 OK，看 End time 下方的錯誤'], goal: '看到「Invalid time.」' },
+  { g: '預約會議', t: '選了已經過去的時間', setup: { role: 'User', linked: true }, done: 'pastTime',
+    steps: ['開啟 → Book a meeting', '點 Start time，選 9 點、00 分、AM，按 OK', '看 Start time 下方的錯誤'], goal: '看到「Invalid time.」，Book 不能按' },
+  { g: '預約會議', t: '跟已預約的時段撞到', setup: { role: 'User', linked: true }, done: 'conflict',
+    steps: ['開啟 → Book a meeting', '看下方 Already booked 有 13:00–14:00', '把 Start 改 1 PM、End 改 2 PM'], goal: '看到「This room is booked …」，Book 不能按' },
+  { g: '預約會議', t: '按 Book 時空間剛被訂走', setup: { role: 'User', linked: true, failBook: true }, done: 'bookFailOk',
+    steps: ['開啟 → Book a meeting', '打標題後按 Book', '看到 Space unavailable，按 OK', '確認表單內容還在'], goal: '回到表單且資料保留' },
+  { g: '預約會議', t: '換一天預約', setup: { role: 'User', linked: true }, done: 'dateChanged',
+    steps: ['開啟 → Book a meeting', '點 Date，選下週一 12/14，按 OK', '看 Already booked 換成那天的時段'], goal: '日期改變、已預約列表跟著更新' },
+  { g: '查看預約', t: '看本週有哪些會議', setup: { role: 'User', linked: true }, done: 'weekOpened',
+    steps: ['開啟 MeetingRoom', '點 This week’s meetings', '按左上返回鍵回首頁'], goal: '看到列表後返回' },
+  { g: '查看預約', t: '網路斷線時看預約', setup: { role: 'User', linked: true, net: false }, done: 'weekOffline',
+    steps: ['開啟 MeetingRoom', '點 This week’s meetings'], goal: '看到「Internet disconnected」' },
+  { g: '查看預約', t: '訪客身分：沒有預約入口', setup: { role: 'Guest', linked: true }, done: 'guestHome',
+    steps: ['開啟 MeetingRoom', '確認首頁沒有 Book a meeting'], goal: '首頁只有 This week’s meetings' },
+  { g: '綁定空間', t: '一般使用者遇到未綁定', setup: { role: 'User', linked: false }, done: 'unlinkedUser',
+    steps: ['點桌面右側「Not linked」小工具', '看說明文字，沒有 Link 按鈕', '點視窗外關閉'], goal: '只看到說明，無法自己綁定' },
+  { g: '綁定空間', t: '管理員綁定空間', setup: { role: 'AMS admin', linked: false }, done: 'linked',
+    steps: ['點「Not linked」小工具 → Link', 'Building 選 BQTW、Capacity 選 101+，看到沒結果', '按 Clear filters', '選 Room1 → Next → Link'], goal: '看到「Linked to Room1」，小工具變成 Current' },
+  { g: '綁定空間', t: '綁定時空間已不可用', setup: { role: 'AMS admin', linked: false, failLink: true }, done: 'linkFailOk',
+    steps: ['開啟 → Link', '選 Room1 → Next → Link', '看到 Unable to link，按 OK', '確認 Room1 從列表消失'], goal: '回到選擇頁、列表已更新' },
+];
+
+const BASE_BOOKED = {
+  '2026/12/11': [[540, 600, 'Design System', 'Stella Huang', false, true], [780, 840, 'Design Review', 'Stella Huang', false, true], [960, 1020, 'Weekly Meeting RD', 'Stella Huang', false, false]],
+  '2026/12/12': [[600, 660, 'Signal Jam', 'Emily Elizabeth', false, true]],
+  '2026/12/14': [[660, 720, 'Design Sync', 'Stella Huang', false, true], [900, 1080, 'Kick-off Planning', 'Joanna Lee', false, false]],
+};
+const LONG_WEEK = [
+  ['Design System Component Update and Token Alignment Review', '12/11, 13:00 - 14:00', 'Stella Huang Stella Huang Stella Huang'],
+  ['Weekly Meeting RD Weekly Meeting RD Weekly Meeting RD', '12/11, 16:00 - 17:00', 'Stella Huang'],
+  ['Quarterly Planning (All day)', '12/12', 'Emily Elizabeth'],
+  ['Offsite Workshop Offsite Workshop Offsite Workshop', '12/11, 18:00 - 12/12, 09:00', 'Joanna Lee'],
+];
+
+let last = [], S, done = new Set(), activeTask = null, composing = false, toastTimer, hintTimer;
+const logs = [];
+
+function fresh(over = {}) {
+  return {
+    screen: 'desktop', role: 'User', linked: true, net: true, weekMode: 'normal', failBook: false, failLink: false,
+    room: { n: 'Room1', b: 'BQTW', f: '3F', c: 10 },
+    booked: JSON.parse(JSON.stringify(BASE_BOOKED)),
+    form: null, picker: null, alert: null,
+    link: { b: [], f: [], c: [], sel: null, menu: null, gone: [] },
+    ...over,
+  };
+}
+
+// ── 小工具 ──
+const pad = n => String(n).padStart(2, '0');
+const hm = m => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
+const dkey = d => `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())}`;
+const md = d => `${pad(d.getMonth() + 1)}/${pad(d.getDate())}`;
+const sameDay = (a, b) => dkey(a) === dkey(b);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTH_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+function newForm() {
+  const start = Math.floor(NOW.min / 60) * 60;
+  return { title: '', touched: false, date: new Date(TODAY), start, end: start + 60 };
+}
+function titleError(t) {
+  if (/\p{Extended_Pictographic}|[@#$%^&*<>{}\[\]\\|~`=+]/u.test(t)) return 'Invalid format. Text cannot contain special characters.';
+  if ([...t].length > 60) return 'Input exceeds the maximum allowed length.';
+  return '';
+}
+function timeError(f) { return timeErr(f)[1]; }
+function timeErr(f) {
+  if (sameDay(f.date, TODAY) && f.start < Math.floor(NOW.min / 60) * 60) return ['start', 'Invalid time.'];
+  if (f.end <= f.start) return ['end', 'Invalid time.'];
+  const hit = (S.booked[dkey(f.date)] || []).find(b => f.start < b[1] && f.end > b[0]);
+  return hit ? ['end', `This room is booked ${hm(hit[0])} - ${hm(hit[1])}`] : ['', ''];
+}
+function canSubmit(f) { return f.title.trim() && !titleError(f.title) && !timeError(f); }
+
+function weekItems() {
+  if (S.weekMode === 'none') return [];
+  if (S.weekMode === 'long') return LONG_WEEK;
+  const sat = new Date(TODAY); sat.setDate(TODAY.getDate() + (6 - TODAY.getDay()));
+  const out = [];
+  for (const [k, list] of Object.entries(S.booked)) {
+    const [y, m, d] = k.split('/').map(Number); const day = new Date(y, m - 1, d);
+    if (day < TODAY || day > sat) continue;
+    for (const b of list) {
+      if (sameDay(day, TODAY) && b[1] <= NOW.min) continue;
+      out.push([day.getTime() + b[0] * 6e4, [b[2], `${md(day)}, ${hm(b[0])} - ${hm(b[1])}`, b[3], b[4]]]);
+    }
+  }
+  return out.sort((a, b) => a[0] - b[0]).slice(0, 10).map(x => x[1]);
+}
+
+function roomsFiltered() {
+  const L = S.link;
+  return ROOMS.filter(r => !L.gone.includes(r.n)
+    && (!L.b.length || L.b.includes(r.b))
+    && (!L.f.length || L.f.includes(r.f))
+    && (!L.c.length || L.c.some(lbl => { const c = CAPS.find(x => x[0] === lbl); return r.c >= c[1] && r.c <= c[2]; })))
+    .sort((a, b) => a.b.localeCompare(b.b) || parseInt(a.f) - parseInt(b.f) || a.c - b.c || a.n.localeCompare(b.n));
+}
+function floorsFor() {
+  const src = ROOMS.filter(r => !S.link.b.length || S.link.b.includes(r.b));
+  return [...new Set(src.map(r => r.f))].sort((a, b) => parseInt(a) - parseInt(b));
+}
+
+// ── 事件 ──
+function act(label, ev) {
+  logs.unshift(label); if (logs.length > 8) logs.pop();
+  if (ev && activeTask !== null && TASKS[activeTask].done === ev && !done.has(activeTask)) {
+    done.add(activeTask); hint(`情境完成：${TASKS[activeTask].t}`);
+  }
+}
+function toast(text) {
+  const t = $('toast'); if (!t) return;
+  t.textContent = text; t.classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 2600);
+}
+function hint(text) {
+  const h = $('hint'); if (!h) return;
+  h.textContent = text; h.classList.add('on');
+  clearTimeout(hintTimer); hintTimer = setTimeout(() => h.classList.remove('on'), 2400);
+}
+function go(screen, label, ev) { S.screen = screen; act(label, ev); render(); }
+
+function openApp() {
+  S.form = null; S.picker = null; S.alert = null;
+  go('home', '開啟 MeetingRoom');
+  if (!S.linked && !CAN_LINK.includes(S.role)) act('看到未綁定說明（無 Link）', 'unlinkedUser');
+  if (S.linked && !CAN_BOOK.includes(S.role)) act('首頁沒有 Book a meeting', 'guestHome');
+  renderSide();
+}
+function closeApp(label = '點視窗外，關閉 MeetingRoom') {
+  S.form = null; S.picker = null; S.link.menu = null;
+  go('desktop', label);
+}
+
+// ── 畫面 ──
+function hd(title, back) {
+  return `<div class="hd">${back ? `<button class="back hotspot" data-a="${back}" aria-label="返回">${ICON.back}</button>` : ''}${esc(title)}</div>`;
+}
+
+function viewHome() {
+  let body;
+  if (!S.linked) {
+    body = `<div class="center-msg">Link the display to this room or space to show its schedule and allow bookings.${CAN_LINK.includes(S.role) ? '<button class="btn outline-sm hotspot" data-a="toLink">Link</button>' : ''}</div>`;
+  } else {
+    body = `<button class="list-row hotspot" data-a="toWeek">This week’s meetings${ICON.chev}</button>`
+      + (CAN_BOOK.includes(S.role) ? `<button class="list-row hotspot" data-a="toBook">Book a meeting${ICON.chev}</button>` : '');
+  }
+  return `<section class="dlg h640" data-dlg>${hd('MeetingRoom')}<div class="body">${body}</div></section>`;
+}
+
+function viewWeek() {
+  let body;
+  if (!S.net) body = '<div class="center-msg">Internet disconnected</div>';
+  else {
+    const items = weekItems();
+    body = items.length
+      ? `<div class="scroll">${items.map(([t, w, who, isNew]) => `<div class="mtg${isNew ? ' new' : ''}"><div class="tt">${esc(t)}</div><div class="tm">${esc(w)} | ${esc(who)}</div></div>`).join('')}</div>`
+      : '<div class="center-msg">No upcoming meetings</div>';
+  }
+  return `<section class="dlg h640" data-dlg>${hd('This Week’s Meetings', 'toHome')}<div class="body">${body}</div></section>`;
+}
+
+function viewBook() {
+  const f = S.form, te = f.touched ? titleError(f.title) : '', [tf, tm] = timeErr(f);
+  const tmStart = tf === 'start' ? tm : '', tmEnd = tf === 'end' ? tm : '';
+  const list = (S.booked[dkey(f.date)] || []).slice().sort((a, b) => a[0] - b[0]);
+  const count = [...f.title].length;
+  return `<section class="dlg h720" data-dlg>${hd('Book a meeting', 'toHome')}
+    <div class="form">
+      <div class="booking-for"><div class="l">Booking for</div><div class="n">${esc(S.room.n)}</div><div class="m">${esc(S.room.b)} · ${esc(S.room.f)} · ${S.room.c} seats</div></div>
+      <div class="field"><label for="title">Title</label>
+        <div class="box${te ? ' err' : ''}"><input id="title" class="hotspot" placeholder="Add a title" value="${esc(f.title)}" autocomplete="off"></div>
+        <div class="sup${te ? ' has-err' : ''}">${te ? `<span class="e">${te}</span>` : ''}<span class="c">${count}/60</span></div></div>
+      <div class="field"><span class="lbl">Date</span>
+        <button class="box hotspot" data-a="pickDate">${dkey(f.date)}<span class="ic">${ICON.cal}</span></button></div>
+      <div class="times">
+        <div class="field"><span class="lbl">Start time</span><button class="box hotspot${tmStart ? ' err' : ''}" data-a="pickStart">${hm(f.start)}<span class="ic">${ICON.clock}</span></button>
+          <div class="sup">${tmStart ? `<span class="e">${tmStart}</span>` : ''}</div></div>
+        <div class="field"><span class="lbl">End time</span><button class="box hotspot${tmEnd ? ' err' : ''}" data-a="pickEnd">${hm(f.end)}<span class="ic">${ICON.clock}</span></button>
+          <div class="sup">${tmEnd ? `<span class="e">${tmEnd}</span>` : ''}</div></div>
+      </div>
+      ${list.length ? `<div class="booked"><div>This room is already booked at</div>${list.map(b => `<div>${hm(b[0])} - ${hm(b[1])}</div>`).join('')}</div>` : ''}
+    </div>
+    <div class="btns"><button class="btn sec hotspot" data-a="bookCancel">Cancel</button><button class="btn pri hotspot" data-a="book" ${canSubmit(f) ? '' : 'disabled'}>Book</button></div>
+  </section>`;
+}
+
+function chipLabel(arr, empty, suffix = '') {
+  if (!arr.length) return empty;
+  return arr[0] + suffix + (arr.length > 1 ? ` +${arr.length - 1}` : '');
+}
+function viewLink() {
+  const L = S.link, rooms = roomsFiltered();
+  const chip = (k, empty, suffix) => `<button class="chip hotspot${L[k].length ? ' on' : ''}" data-a="menu" data-k="${k}" aria-expanded="${L.menu === k}"><span>${esc(chipLabel(L[k], empty, suffix))}</span>${ICON.caret}</button>`;
+  let menu = '';
+  if (L.menu) {
+    const opts = L.menu === 'b' ? [...new Set(ROOMS.map(r => r.b))].sort() : L.menu === 'f' ? floorsFor() : CAPS.map(c => c[0]);
+    const left = { b: 20, f: 120, c: 230 }[L.menu];
+    menu = `<div class="menu" style="left:${left}px">`
+      + `<button class="hotspot" data-a="opt" data-v="">${`<span class="ck">${L[L.menu].length ? '' : ICON.check}</span>`}All</button>`
+      + opts.map(o => `<button class="hotspot" data-a="opt" data-v="${esc(o)}"><span class="ck">${L[L.menu].includes(o) ? ICON.check : ''}</span>${esc(o)}</button>`).join('') + '</div>';
+  }
+  const list = rooms.length
+    ? `<div class="scroll">${rooms.map(r => `<button class="room hotspot${L.sel === r.n ? ' on' : ''}" data-a="sel" data-v="${esc(r.n)}"><span class="radio"></span><span><div class="nm">${esc(r.n)}</div><div class="loc">${esc(r.b)} · ${esc(r.f)}</div></span><span class="cap">${ICON.person}${r.c}</span></button>`).join('')}</div>`
+    : `<div class="empty">No meeting rooms available.<button class="txtbtn hotspot" data-a="clearF">Clear filters</button></div>`;
+  return `<section class="dlg h720" data-dlg>${hd('Link room or space')}
+    <div class="body" style="position:relative">
+      <div class="filters">${chip('b', 'Building')}${chip('f', 'Floor/Area')}${chip('c', 'Capacity', ' seats')}</div>
+      ${list}${menu}
+    </div>
+    <div class="btns"><button class="btn sec hotspot" data-a="linkCancel">Cancel</button><button class="btn pri hotspot" data-a="next" ${L.sel ? '' : 'disabled'}>Next</button></div>
+  </section>`;
+}
+function viewConfirm() {
+  const r = ROOMS.find(x => x.n === S.link.sel);
+  return `<section class="dlg h720" data-dlg>${hd('Link room or space')}
+    <div class="body"><div class="confirm"><div class="card"><div class="l">Selected</div><div class="n">${esc(r.n)}</div><div class="m">${esc(r.b)} · ${esc(r.f)} · ${r.c} seats</div></div>
+    <p>Once linked, this display will show the schedule of this space and allow bookings.</p></div></div>
+    <div class="btns"><button class="btn sec hotspot" data-a="confirmBack">Back</button><button class="btn pri hotspot" data-a="doLink">Link</button></div>
+  </section>`;
+}
+
+function viewDatePicker() {
+  const p = S.picker, v = p.view, sel = p.date;
+  const first = new Date(v.getFullYear(), v.getMonth(), 1), days = new Date(v.getFullYear(), v.getMonth() + 1, 0).getDate();
+  let cells = 'SMTWTFS'.split('').map(c => `<div class="dow">${c}</div>`).join('') + '<div></div>'.repeat(first.getDay());
+  for (let d = 1; d <= days; d++) {
+    const day = new Date(v.getFullYear(), v.getMonth(), d), off = day < TODAY || day > MAX_DATE;
+    cells += `<button class="${sameDay(day, sel) ? 'sel' : ''}${sameDay(day, TODAY) ? ' today' : ''}" data-a="day" data-v="${d}" ${off ? 'disabled' : ''}>${d}</button>`;
+  }
+  const prevOff = v.getFullYear() === TODAY.getFullYear() && v.getMonth() === TODAY.getMonth();
+  const nextOff = v.getFullYear() === MAX_DATE.getFullYear() && v.getMonth() === MAX_DATE.getMonth();
+  return `<div class="picker date-pk" data-pk><div class="cap">Select date</div><div class="big">${DOW[sel.getDay()]}, ${MON[sel.getMonth()]} ${sel.getDate()}</div>
+    <div class="bar">${MONTH_LONG[v.getMonth()]} ${v.getFullYear()}<div class="nav"><button data-a="mon" data-v="-1" ${prevOff ? 'disabled' : ''}>${ICON.chevL}</button><button data-a="mon" data-v="1" ${nextOff ? 'disabled' : ''}>${ICON.chev}</button></div></div>
+    <div class="grid7">${cells}</div>
+    <div class="actions"><button class="tb" data-a="pkCancel">Cancel</button><button class="tb hotspot" data-a="dateOk">OK</button></div></div>`;
+}
+function viewTimePicker() {
+  const p = S.picker;
+  const ampm = `<div class="ampm"><button class="${p.pm ? '' : 'on'}" data-a="ampm" data-v="0">AM</button><button class="${p.pm ? 'on' : ''}" data-a="ampm" data-v="1">PM</button></div>`;
+  if (p.mode === 'input') {
+    return `<div class="picker time-pk input" data-pk><div class="cap">Enter time</div>
+      <div class="hm-lbl"><span>Hour</span><span>Minute</span></div>
+      <div class="hm" style="margin-top:8px"><input class="seg on" id="inH" inputmode="numeric" maxlength="2" value="${p.h}"><span class="colon">:</span><input class="seg" id="inM" inputmode="numeric" maxlength="2" value="${pad(p.m)}">${ampm}</div>
+      <div class="actions"><button class="icon-in lead" data-a="tmode" aria-label="改用時盤">${ICON.clock}</button><button class="tb" data-a="pkCancel">Cancel</button><button class="tb hotspot" data-a="timeOk">OK</button></div></div>`;
+  }
+  const isH = p.part === 'h', vals = isH ? [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] : [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55];
+  const cur = isH ? p.h : p.m;
+  let idx = vals.indexOf(cur); if (!isH && idx < 0) idx = Math.round(cur / 5) % 12;
+  const nums = vals.map((n, i) => {
+    const a = (i * 30 - 90) * Math.PI / 180, x = 128 + 100 * Math.cos(a), y = 128 + 100 * Math.sin(a);
+    return `<button class="n${i === idx ? ' on' : ''}" style="left:${x}px;top:${y}px" data-a="dial" data-v="${n}">${isH ? n : pad(n)}</button>`;
+  }).join('');
+  const deg = idx * 30 - 90;
+  return `<div class="picker time-pk" data-pk><div class="cap">Select time</div>
+    <div class="hm"><button class="seg${isH ? ' on' : ''}" data-a="part" data-v="h">${p.h}</button><span class="colon">:</span><button class="seg${isH ? '' : ' on'}" data-a="part" data-v="m">${pad(p.m)}</button>${ampm}</div>
+    <div class="dial">${nums}<div class="hand" style="width:76px;transform:rotate(${deg}deg)"></div><div class="pin"></div></div>
+    <div class="actions"><button class="icon-in lead" data-a="tmode" aria-label="改用鍵盤輸入">${ICON.kbd}</button><button class="tb" data-a="pkCancel">Cancel</button><button class="tb hotspot" data-a="timeOk">OK</button></div></div>`;
+}
+function viewAlert() {
+  const a = S.alert === 'book'
+    ? ['Space unavailable', 'Unavailable space. It may have been deleted or already booked by another user.']
+    : ['Unable to link', 'This room is no longer available. Please select another room or space.'];
+  return `<div class="scrim"></div><div class="alert" role="alertdialog"><h3>${a[0]}</h3><p>${a[1]}</p><div class="btns"><button class="btn pri hotspot" data-a="alertOk">OK</button></div></div>`;
+}
+
+function upcoming() {
+  const out = [];
+  for (const [k, list] of Object.entries(S.booked)) {
+    const [y, m, d] = k.split('/').map(Number); const day = new Date(y, m - 1, d);
+    for (const b of list) {
+      if (day < TODAY || (sameDay(day, TODAY) && b[1] <= NOW.min)) continue;
+      const live = sameDay(day, TODAY) && b[0] <= NOW.min;
+      out.push({ at: day.getTime() + b[0] * 6e4, live, t: b[2], who: b[3], join: !!b[5], when: `${md(day)}, ${hm(b[0])} - ${hm(b[1])}` });
+    }
+  }
+  return out.sort((a, b) => a.at - b.at).slice(0, 2);
+}
+function viewWidget() {
+  let body;
+  if (!S.linked) {
+    body = `<div class="center"><h4>Not linked</h4><p>Link the display to this room or space to show its schedule and allow bookings.</p>${CAN_LINK.includes(S.role) ? '<button class="lk hotspot" data-a="wgLink">Link</button>' : ''}</div>`;
+  } else {
+    const list = S.weekMode === 'none' ? [] : upcoming();
+    const warn = S.net ? '' : '<div class="warn">Unstable internet connection. Schedule may not be up to date</div>';
+    if (!list.length) body = warn + '<div class="center"><p>No upcoming meetings</p></div>';
+    else body = warn + list.map((x, i) => `<div class="item">${x.live ? '<span class="dot"></span>' : ''}<div class="txt">${x.live ? '<div class="cur">Current</div>' : ''}<div class="${i ? 't2' : 't1'}">${esc(x.t)}</div><div class="${i ? 'd2' : 'd1'}">${x.when}</div><div class="${i ? 'b2' : 'b1'}">${esc(x.who)}</div></div>${x.join ? '<button class="join hotspot" data-a="join">Join</button>' : ''}</div>`).join('');
+  }
+  return `<div class="wg hotspot" data-a="open" role="button" aria-label="MeetingRoom 小工具">${body}</div>`;
+}
+
+const VIEWS = { home: viewHome, week: viewWeek, book: viewBook, link: viewLink, confirm: viewConfirm };
+const NAMES = { desktop: '桌面（視窗關閉）', home: 'MeetingRoom 首頁', week: 'This week’s meetings', book: 'Book a meeting', link: 'Link room or space｜選擇空間', confirm: 'Link room or space｜確認綁定' };
+
+function render() {
+  const focus = document.activeElement && document.activeElement.id === 'title' ? [$('title').selectionStart, $('title').selectionEnd] : null;
+  const toastOn = $('toast') && $('toast').classList.contains('on') ? $('toast').textContent : null;
+  const hintOn = $('hint') && $('hint').classList.contains('on') ? $('hint').textContent : null;
+  let html = '<img class="bg" src="assets/bg-desktop.webp" alt="">' + viewWidget();
+  if (S.screen !== 'desktop') html += '<div class="catcher" data-a="outside"></div>' + VIEWS[S.screen]();
+  if (S.picker) html += `<div class="scrim" data-a="pkCancel" style="background:transparent"></div>` + (S.picker.type === 'date' ? viewDatePicker() : viewTimePicker());
+  if (S.alert) html += viewAlert();
+  html += '<div class="toast" id="toast" role="status"></div><div class="hint" id="hint"></div>';
+  $('stage').innerHTML = html;
+  const sig = [S.screen, S.picker ? S.picker.type + S.picker.field : '', S.alert || ''];
+  [['.dlg', 0], ['.picker', 1], ['.alert', 2]].forEach(([sel, i]) => { if (sig[i] && sig[i] !== last[i]) $('stage').querySelector(sel)?.classList.add('anim'); });
+  last = sig;
+  if (toastOn) { $('toast').textContent = toastOn; $('toast').classList.add('on'); }
+  if (hintOn) { $('hint').textContent = hintOn; $('hint').classList.add('on'); }
+  if (focus && $('title')) { $('title').focus(); $('title').setSelectionRange(focus[0], focus[1]); }
+  renderSide();
+}
+
+function renderSide() {
+  let html = '', g = '';
+  TASKS.forEach((t, i) => {
+    if (t.g !== g) { g = t.g; html += `<div class="group">${g}</div>`; }
+    const on = activeTask === i;
+    html += `<div class="task${on ? ' active' : ''}${done.has(i) ? ' done' : ''}"><button data-task="${i}"><span class="no">${pad(i + 1)}</span><span class="t">${t.t}</span><span class="tag">${done.has(i) ? '完成' : on ? '進行中' : '開始'}</span></button>`
+      + (on ? `<ol class="steps">${t.steps.map(s => `<li>${s}</li>`).join('')}</ol><div class="goal">目標：${t.goal}</div>` : '') + '</div>';
+  });
+  $('tasks').innerHTML = html;
+  $('now').innerHTML = `<div><span class="k">畫面</span><b>${NAMES[S.screen]}${S.picker ? `＋${S.picker.type === 'date' ? 'Date picker' : 'Time picker'}` : ''}${S.alert ? '＋錯誤對話框' : ''}</b></div>
+    <div><span class="k">身分</span>${S.role}</div><div><span class="k">機台</span>${S.linked ? `已綁定 ${esc(S.room.n)}` : '未綁定'}</div>
+    <div><span class="k">可用功能</span>${[CAN_BOOK.includes(S.role) ? '預約' : '', CAN_LINK.includes(S.role) ? '綁定' : '', '查看'].filter(Boolean).join('、')}</div>`;
+  $('role').value = S.role; $('linked').checked = S.linked; $('net').checked = S.net;
+  $('weekMode').value = S.weekMode; $('failBook').checked = S.failBook; $('failLink').checked = S.failLink;
+  $('log').innerHTML = logs.length ? logs.map(l => `<li>${esc(l)}</li>`).join('') : '<li class="note">還沒有操作</li>';
+}
+
+// ── 操作 ──
+const A = {
+  open: () => openApp(),
+  wgLink: () => { S.link = { b: [], f: [], c: [], sel: null, menu: null, gone: S.link.gone }; go('link', '點小工具上的 Link，直接進 Link room or space', 'wgLink'); },
+  join: () => { act('點 Join'); hint('Join 會開啟會議的線上連結（不在這次範圍）'); renderSide(); },
+  outside: () => closeApp(),
+  toHome: () => { const from = S.screen; S.form = null; go('home', from === 'week' ? '從本週會議返回首頁' : '從 Book a meeting 返回首頁', from === 'week' ? 'weekBack' : null); },
+  toWeek: () => {
+    go('week', '進入 This week’s meetings', 'weekOpened');
+    if (!S.net) act('看到 Internet disconnected', 'weekOffline');
+    else if (S.weekMode === 'normal' && weekItems().some(x => x[3])) act('在本週列表看到剛預約的會議', 'seenNew');
+    renderSide();
+  },
+  toBook: () => { S.form = newForm(); go('book', '進入 Book a meeting（帶入今天 11:00–12:00）'); },
+  bookCancel: () => { S.form = null; go('home', '按 Cancel，不做變更回首頁'); },
+  pickDate: () => { S.picker = { type: 'date', date: new Date(S.form.date), view: new Date(S.form.date.getFullYear(), S.form.date.getMonth(), 1) }; act('開啟 Date picker'); render(); },
+  pickStart: () => openTime('start'),
+  pickEnd: () => openTime('end'),
+  pkCancel: () => { S.picker = null; act('取消 picker，不變更'); render(); },
+  mon: el => { const v = S.picker.view; S.picker.view = new Date(v.getFullYear(), v.getMonth() + Number(el.dataset.v), 1); render(); },
+  day: el => { const v = S.picker.view; S.picker.date = new Date(v.getFullYear(), v.getMonth(), Number(el.dataset.v)); render(); },
+  dateOk: () => {
+    const changed = !sameDay(S.picker.date, S.form.date);
+    S.form.date = S.picker.date; S.picker = null;
+    act(`日期改成 ${dkey(S.form.date)}，Already booked 跟著更新`, changed ? 'dateChanged' : null); afterTime();
+  },
+  part: el => { S.picker.part = el.dataset.v; render(); },
+  ampm: el => { S.picker.pm = el.dataset.v === '1'; render(); },
+  dial: el => {
+    const n = Number(el.dataset.v);
+    if (S.picker.part === 'h') { S.picker.h = n; S.picker.part = 'm'; } else S.picker.m = n;
+    render();
+  },
+  tmode: () => { readTimeInputs(); S.picker.mode = S.picker.mode === 'input' ? 'dial' : 'input'; render(); },
+  timeOk: () => {
+    if (!readTimeInputs()) { hint('請輸入 1–12 的小時與 0–59 的分鐘'); return; }
+    const p = S.picker; const mins = ((p.h % 12) + (p.pm ? 12 : 0)) * 60 + p.m;
+    S.form[p.field] = mins; S.picker = null;
+    act(`${p.field === 'start' ? 'Start' : 'End'} time 改成 ${hm(mins)}`); afterTime();
+  },
+  book: () => {
+    if (!canSubmit(S.form)) return;
+    if (S.failBook) {
+      S.failBook = false; S.alert = 'book';
+      const f = S.form; (S.booked[dkey(f.date)] ||= []).push([f.start, f.end, 'Booked by another user', 'Someone']);
+      act('按 Book → 空間不可用'); render(); return;
+    }
+    const f = S.form; Object.values(S.booked).forEach(l => l.forEach(b => { b[4] = false; }));
+    (S.booked[dkey(f.date)] ||= []).push([f.start, f.end, f.title.trim(), 'Jodi Brown', true, false]);
+    S.form = null; S.screen = 'home'; act(`預約成功：${f.title.trim()} ${hm(f.start)}–${hm(f.end)}`, 'booked'); render(); toast('Meeting created.');
+    const sat = new Date(TODAY); sat.setDate(TODAY.getDate() + (6 - TODAY.getDay()));
+    if (f.date > sat) setTimeout(() => hint('這場在下週以後，This week’s meetings 只列本週，所以不會出現'), 2700);
+  },
+  alertOk: () => {
+    const was = S.alert; S.alert = null;
+    if (was === 'book') { act('按 OK 回到表單，內容保留', 'bookFailOk'); render(); return; }
+    S.link.gone.push(S.link.sel); S.link.sel = null; S.screen = 'link';
+    act('按 OK 回選擇頁，保留篩選、列表已更新', 'linkFailOk'); render();
+  },
+  toLink: () => { S.link = { b: [], f: [], c: [], sel: null, menu: null, gone: S.link.gone }; go('link', '進入 Link room or space'); },
+  linkCancel: () => { S.link.menu = null; go('home', '按 Cancel 回首頁'); },
+  menu: el => { const k = el.dataset.k; S.link.menu = S.link.menu === k ? null : k; render(); },
+  opt: el => {
+    const L = S.link, k = L.menu, v = el.dataset.v;
+    if (!v) L[k] = []; else L[k] = L[k].includes(v) ? L[k].filter(x => x !== v) : [...L[k], v];
+    if (k === 'b') L.f = [];
+    const rooms = roomsFiltered();
+    if (L.sel && !rooms.some(r => r.n === L.sel)) { act(`${L.sel} 不在篩選結果內，取消選取`); L.sel = null; }
+    act(`篩選 ${{ b: 'Building', f: 'Floor/Area', c: 'Capacity' }[k]}：${L[k].join('、') || 'All'}`, rooms.length ? null : 'noResult');
+    render();
+  },
+  clearF: () => { Object.assign(S.link, { b: [], f: [], c: [], menu: null }); act('按 Clear filters', 'cleared'); render(); },
+  sel: el => { S.link.sel = el.dataset.v; S.link.menu = null; act(`選取 ${el.dataset.v}`); render(); },
+  next: () => { if (S.link.sel) go('confirm', '按 Next 到確認頁'); },
+  confirmBack: () => go('link', '按 Back 回選擇頁（篩選保留）'),
+  doLink: () => {
+    if (S.failLink) { S.failLink = false; S.alert = 'link'; act('按 Link → 空間已不可綁定'); render(); return; }
+    const r = ROOMS.find(x => x.n === S.link.sel);
+    S.linked = true; S.room = r; S.screen = 'desktop';
+    act(`綁定成功：${r.n}，視窗關閉`, 'linked'); render(); toast(`Linked to ${r.n}`);
+  },
+};
+function openTime(field) {
+  const mins = S.form[field], h24 = Math.floor(mins / 60);
+  S.picker = { type: 'time', field, h: h24 % 12 || 12, m: mins % 60, pm: h24 >= 12, part: 'h', mode: 'dial' };
+  act(`開啟 ${field === 'start' ? 'Start' : 'End'} time 的 Time picker`); render();
+}
+function readTimeInputs() {
+  if (S.picker.mode !== 'input' || !$('inH')) return true;
+  const h = parseInt($('inH').value, 10), m = parseInt($('inM').value, 10);
+  if (!(h >= 1 && h <= 12 && m >= 0 && m <= 59)) return false;
+  S.picker.h = h; S.picker.m = m; return true;
+}
+function afterTime() {
+  const [ef, e] = timeErr(S.form);
+  if (ef === 'start') act('Start time 早於現在的時段，顯示 Invalid time.', 'pastTime');
+  else if (e === 'Invalid time.') act('End time 顯示 Invalid time.', 'invalidTime');
+  else if (e) act(`顯示 ${e}`, 'conflict');
+  render();
+}
+
+$('stage').addEventListener('click', e => {
+  const el = e.target.closest('[data-a]');
+  if (!el || el.disabled) return;
+  if (S.link.menu && !['menu', 'opt'].includes(el.dataset.a)) { S.link.menu = null; if (el.dataset.a === 'outside') { render(); return; } }
+  A[el.dataset.a] && A[el.dataset.a](el);
+});
+$('stage').addEventListener('compositionstart', () => { composing = true; });
+$('stage').addEventListener('compositionend', e => { composing = false; if (e.target.id === 'title') onTitle(e.target); });
+$('stage').addEventListener('input', e => { if (e.target.id === 'title' && !composing) onTitle(e.target); });
+$('stage').addEventListener('keydown', e => { if (e.key === 'Enter' && S.picker && S.picker.mode === 'input') A.timeOk(); });
+function onTitle(input) {
+  const before = titleError(S.form.title);
+  S.form.title = input.value; S.form.touched = true;
+  const after = titleError(S.form.title);
+  if (after && after !== before) act(after.startsWith('Invalid') ? 'Title 顯示 Invalid format' : 'Title 顯示超過 60 字', after.startsWith('Invalid') ? 'titleBad' : null);
+  if (!after && before.startsWith('Invalid')) act('Title 錯誤已修正', 'titleFixed');
+  render();
+}
+
+// ── 側欄 ──
+$('role').innerHTML = ROLES.map(r => `<option>${r}</option>`).join('');
+$('rules').innerHTML = RULES.map(([k, t, d]) => `<li class="${k}"><span class="ev ev-${k}">${{ rule: 'UI Flow', guess: '推定', open: '待決定', done: '已定案' }[k]}</span><b>${t}</b><br>${d}</li>`).join('');
+document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-selected', x === b));
+  $('tabTasks').hidden = b.dataset.tab !== 'tasks'; $('tabRules').hidden = b.dataset.tab !== 'rules';
+}));
+$('tasks').addEventListener('click', e => {
+  const b = e.target.closest('[data-task]'); if (!b) return;
+  $('toast') && $('toast').classList.remove('on');
+  activeTask = Number(b.dataset.task);
+  S = fresh(TASKS[activeTask].setup); logs.length = 0;
+  act(`開始情境：${TASKS[activeTask].t}`); render();
+});
+$('openBtn').addEventListener('click', () => { if (S.screen === 'desktop') openApp(); });
+$('role').addEventListener('change', e => { S.role = e.target.value; act(`身分改成 ${S.role}`); if (S.screen !== 'desktop') S.screen = 'home', S.form = null, S.picker = null; render(); });
+$('linked').addEventListener('change', e => { S.linked = e.target.checked; act(S.linked ? '機台改成已綁定' : '機台改成未綁定'); if (S.screen !== 'desktop') S.screen = 'home', S.form = null, S.picker = null; render(); });
+$('net').addEventListener('change', e => { S.net = e.target.checked; act(S.net ? '網路恢復' : '網路斷線'); render(); });
+$('weekMode').addEventListener('change', e => { S.weekMode = e.target.value; act('本週預約資料切換'); render(); });
+$('failBook').addEventListener('change', e => { S.failBook = e.target.checked; renderSide(); });
+$('failLink').addEventListener('change', e => { S.failLink = e.target.checked; renderSide(); });
+$('hotToggle').addEventListener('change', e => document.body.classList.toggle('hot', e.target.checked));
+$('resetBtn').addEventListener('click', () => { S = fresh(); activeTask = null; done.clear(); logs.length = 0; render(); });
+
+function fit() {
+  const vp = document.querySelector('.viewport'), s = Math.min(vp.clientWidth / 1920, vp.clientHeight / 1080);
+  $('scaler').style.transform = `translate(-50%, -50%) scale(${s})`;
+}
+addEventListener('resize', fit);
+S = fresh(); fit(); render();
+</script>
+</body>
+</html>
