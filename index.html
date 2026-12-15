@@ -55,6 +55,8 @@
   .task .tag { flex: none; padding: 0 6px; border-radius: 4px; font-size: 11px; line-height: 18px; background: #333; color: #b5b5b5; }
   .task.done .tag { background: #12352a; color: #7fe0b6; }
   .task.active { border-color: #19baba; }
+  .v13 { flex: none; margin-top: 1px; padding: 0 5px; border: 1px solid #19baba; border-radius: 4px; font-size: 11px; line-height: 16px; color: #19baba; }
+  .note .v13 { display: inline-block; margin: 0 2px; }
   .task .steps { margin: 0; padding: 0 12px 10px 40px; color: #cccccc; font-size: 13px; }
   .task .steps li + li { margin-top: 2px; }
   .task .goal { padding: 0 12px 10px 40px; color: #7fe0b6; font-size: 12px; }
@@ -208,10 +210,11 @@
   .chip span { overflow: hidden; text-overflow: ellipsis; }
   .chip.on { border-color: var(--bq-color-behavior-selected-2); background: var(--bq-color-behavior-selected-2); }
   .chip[aria-expanded="true"] svg { transform: rotate(180deg); }
-  .menu { position: absolute; z-index: 12; top: 118px; min-width: 220px; max-height: 300px; overflow-y: auto; padding: 8px 0; border-radius: 8px; background: var(--bq-gray-8); box-shadow: 0 2px 12px rgba(0, 0, 0, .5); }
-  .menu button { width: 100%; display: flex; align-items: center; gap: 12px; padding: 13px 18px; border: 0; background: none; font-size: 16px; text-align: left; white-space: nowrap; }
+  .menu { position: absolute; z-index: 12; width: 295px; max-height: 320px; overflow-y: auto; padding: 12px 0; border-radius: 8px; background: var(--bq-gray-8); box-shadow: 0 2px 12px rgba(0, 0, 0, .5); }
+  .menu button { width: 100%; height: 56px; display: flex; align-items: center; gap: 10px; padding: 0 24px 0 16px; border: 0; background: none; font-size: 18px; text-align: left; white-space: nowrap; }
   .menu button:hover { background: var(--bq-color-behavior-hover); }
-  .menu .ck { width: 18px; flex: none; }
+  .menu .ck { width: 24px; height: 24px; flex: none; display: flex; align-items: center; justify-content: center; }
+  .menu .ck svg { display: block; }
   .room { display: flex; align-items: center; gap: 14px; width: calc(100% - 40px); margin: 0 20px; padding: 12px 10px; border: 0; border-bottom: 1px solid var(--bq-color-list-divider); background: none; text-align: left; }
   .room:hover { background: var(--bq-color-behavior-hover); }
   .radio { flex: none; width: 20px; height: 20px; border: 2px solid #fff; border-radius: 50%; display: grid; place-items: center; }
@@ -253,7 +256,7 @@
   </div>
 
   <div id="tabTasks">
-    <p class="note">點一個任務，畫面會切到那個情境的起點（身分、綁定狀態都幫你設好）。照步驟操作，達成目標會自動標「完成」。</p>
+    <p class="note">點一個任務，畫面會切到那個情境的起點（身分、綁定狀態都幫你設好）。照步驟操作，達成目標會自動標「完成」。標<span class="v13">v1.3 新增</span>的是 UI Flow v1.3 新加的功能（預約會議、綁定空間），沒標的是既有的查看預約。</p>
     <div id="tasks"></div>
   </div>
 
@@ -272,6 +275,7 @@
     <label><input type="checkbox" id="linked"> 機台已綁定空間</label>
     <label><input type="checkbox" id="net" checked> 網路正常</label>
     <div class="row"><span>本週預約</span><select id="weekMode"><option value="normal">照預約資料</option><option value="none">沒有預約</option><option value="long">名稱超長</option></select></div>
+    <div class="row"><span>篩選選單</span><select id="filterMode"><option value="single">單選（點了就關）</option><option value="multi">多選（點外面才關）</option></select></div>
     <label><input type="checkbox" id="failBook"> 下次按 Book 時，空間剛被別人訂走</label>
     <label><input type="checkbox" id="failLink"> 下次按 Link 時，空間已不開放綁定</label>
     <label><input type="checkbox" id="hotToggle"> 標出可以點的地方</label>
@@ -339,7 +343,7 @@ const RULES = [
   ['guess', 'Book 失敗後的列表', '按 OK 回表單後，把那個時段加進 Already booked，時間欄位會直接亮「This room is booked」，使用者知道要改時間。'],
   ['guess', 'Link 失敗後的選取', '那間空間從列表移除、選取清空，Next 回到不可按，使用者要重新選。'],
   ['guess', 'Floor/Area 選項', '只列出所選 Building 底下有的樓層；沒選 Building 時列全部。'],
-  ['guess', '篩選多選', '照 GUI「3F +2」「11-20 seats +1」做成可多選；選 All 清除該項。'],
+  ['open', '篩選單選或多選', '預設單選：每個篩選只能選一個值，點了選單就關，tag 顯示所選值。左側「模擬條件 → 篩選選單」可切成多選對照：點選項不關、點外面才關，選兩個以上 tag 顯示「BQTW +1」。DS b_tag_dropdown 目前寫多選，定案後再同步。選單寬 295，接在 tag 正下方 4、左緣對齊；列高 56、字 18，打勾不影響高度。'],
   ['guess', 'Time picker', '點時盤選小時後自動切到分鐘（分鐘以 5 分為單位）；左下鍵盤圖示切換輸入模式。'],
   ['rule', '桌面小工具內容', '只列還沒結束的預約，最多兩筆：正在進行的標「Current」＋紅點，其次是下一場；有線上會議連結才顯示 Join；沒有預約顯示 No upcoming meetings；未綁定顯示 Not linked，管理員多一顆 Link，點了直接進 Link room or space。'],
   ['guess', '小工具斷線提示的位置', 'UI Flow 只給文案「Unstable internet connection…」，GUI 沒有這個狀態。原型放在小工具最上方一行黃字，預約資料照舊顯示。'],
@@ -350,6 +354,9 @@ const RULES = [
 ];
 
 // ── 情境任務 ──
+// UI Flow 5.IFP 的 v1.3 version 標籤：新增預約會議功能、新增綁定 Room 功能
+let FILTER_MODE = 'single';
+const NEW13 = new Set([0, 1, 2, 3, 4, 5, 6, 9, 10, 11, 12]);
 const TASKS = [
   { g: '預約會議', t: '預約一場會議', setup: { role: 'User', linked: true }, done: 'seenNew',
     steps: ['點桌面右側的 MeetingRoom 小工具', '點 Book a meeting', 'Title 打會議名稱，時間維持 11:00–12:00', '按 Book，看到「Meeting created.」', '點視窗外關閉，看小工具變成 Current', '再開 This week’s meetings 確認也在列表'], goal: '在本週列表看到剛預約的會議（底色標示）' },
@@ -557,8 +564,7 @@ function viewLink() {
   let menu = '';
   if (L.menu) {
     const opts = L.menu === 'b' ? [...new Set(ROOMS.map(r => r.b))].sort() : L.menu === 'f' ? floorsFor() : CAPS.map(c => c[0]);
-    const left = { b: 20, f: 120, c: 230 }[L.menu];
-    menu = `<div class="menu" style="left:${left}px">`
+    menu = `<div class="menu" id="fmenu">`
       + `<button class="hotspot" data-a="opt" data-v="">${`<span class="ck">${L[L.menu].length ? '' : ICON.check}</span>`}All</button>`
       + opts.map(o => `<button class="hotspot" data-a="opt" data-v="${esc(o)}"><span class="ck">${L[L.menu].includes(o) ? ICON.check : ''}</span>${esc(o)}</button>`).join('') + '</div>';
   }
@@ -664,6 +670,13 @@ function render() {
   if (S.alert) html += viewAlert();
   html += '<div class="toast" id="toast" role="status"></div><div class="hint" id="hint"></div>';
   $('stage').innerHTML = html;
+  const fm = $('fmenu'), fc = $('stage').querySelector('.chip[aria-expanded="true"]');
+  if (fm && fc) {
+    const pr = fm.offsetParent.getBoundingClientRect(), cr = fc.getBoundingClientRect(), k = pr.width / fm.offsetParent.offsetWidth;
+    let x = (cr.left - pr.left) / k;
+    if (x + 295 > fm.offsetParent.offsetWidth) x = (cr.right - pr.left) / k - 295;
+    fm.style.left = x + 'px'; fm.style.top = (cr.bottom - pr.top) / k + 4 + 'px';
+  }
   const sig = [S.screen, S.picker ? S.picker.type + S.picker.field : '', S.alert || ''];
   [['.dlg', 0], ['.picker', 1], ['.alert', 2]].forEach(([sel, i]) => { if (sig[i] && sig[i] !== last[i]) $('stage').querySelector(sel)?.classList.add('anim'); });
   last = sig;
@@ -678,7 +691,7 @@ function renderSide() {
   TASKS.forEach((t, i) => {
     if (t.g !== g) { g = t.g; html += `<div class="group">${g}</div>`; }
     const on = activeTask === i;
-    html += `<div class="task${on ? ' active' : ''}${done.has(i) ? ' done' : ''}"><button data-task="${i}"><span class="no">${pad(i + 1)}</span><span class="t">${t.t}</span><span class="tag">${done.has(i) ? '完成' : on ? '進行中' : '開始'}</span></button>`
+    html += `<div class="task${on ? ' active' : ''}${done.has(i) ? ' done' : ''}"><button data-task="${i}"><span class="no">${pad(i + 1)}</span><span class="t">${t.t}</span>${NEW13.has(i) ? '<span class="v13">v1.3 新增</span>' : ''}<span class="tag">${done.has(i) ? '完成' : on ? '進行中' : '開始'}</span></button>`
       + (on ? `<ol class="steps">${t.steps.map(s => `<li>${s}</li>`).join('')}</ol><div class="goal">目標：${t.goal}</div>` : '') + '</div>';
   });
   $('tasks').innerHTML = html;
@@ -754,7 +767,8 @@ const A = {
   menu: el => { const k = el.dataset.k; S.link.menu = S.link.menu === k ? null : k; render(); },
   opt: el => {
     const L = S.link, k = L.menu, v = el.dataset.v;
-    if (!v) L[k] = []; else L[k] = L[k].includes(v) ? L[k].filter(x => x !== v) : [...L[k], v];
+    if (FILTER_MODE === 'single') { L[k] = v ? [v] : []; L.menu = null; }
+    else if (!v) L[k] = []; else L[k] = L[k].includes(v) ? L[k].filter(x => x !== v) : [...L[k], v];
     if (k === 'b') L.f = [];
     const rooms = roomsFiltered();
     if (L.sel && !rooms.some(r => r.n === L.sel)) { act(`${L.sel} 不在篩選結果內，取消選取`); L.sel = null; }
@@ -828,6 +842,7 @@ $('openBtn').addEventListener('click', () => { if (S.screen === 'desktop') openA
 $('role').addEventListener('change', e => { S.role = e.target.value; act(`身分改成 ${S.role}`); if (S.screen !== 'desktop') S.screen = 'home', S.form = null, S.picker = null; render(); });
 $('linked').addEventListener('change', e => { S.linked = e.target.checked; act(S.linked ? '機台改成已綁定' : '機台改成未綁定'); if (S.screen !== 'desktop') S.screen = 'home', S.form = null, S.picker = null; render(); });
 $('net').addEventListener('change', e => { S.net = e.target.checked; act(S.net ? '網路恢復' : '網路斷線'); render(); });
+$('filterMode').addEventListener('change', e => { FILTER_MODE = e.target.value; Object.assign(S.link, { b: [], f: [], c: [], menu: null }); act(`篩選選單切成${FILTER_MODE === 'single' ? '單選' : '多選'}`); render(); });
 $('weekMode').addEventListener('change', e => { S.weekMode = e.target.value; act('本週預約資料切換'); render(); });
 $('failBook').addEventListener('change', e => { S.failBook = e.target.checked; renderSide(); });
 $('failLink').addEventListener('change', e => { S.failLink = e.target.checked; renderSide(); });
