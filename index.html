@@ -666,7 +666,7 @@ function render() {
   const hintOn = $('hint') && $('hint').classList.contains('on') ? $('hint').textContent : null;
   let html = '<img class="bg" src="assets/bg-desktop.webp" alt="">' + viewWidget();
   if (S.screen !== 'desktop') html += '<div class="catcher" data-a="outside"></div>' + VIEWS[S.screen]();
-  if (S.picker) html += `<div class="scrim" data-a="pkCancel" style="background:transparent"></div>` + (S.picker.type === 'date' ? viewDatePicker() : viewTimePicker());
+  if (S.picker) html += `<div class="scrim" data-a="pkCancel"></div>` + (S.picker.type === 'date' ? viewDatePicker() : viewTimePicker());
   if (S.alert) html += viewAlert();
   html += '<div class="toast" id="toast" role="status"></div><div class="hint" id="hint"></div>';
   $('stage').innerHTML = html;
