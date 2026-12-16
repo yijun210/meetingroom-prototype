@@ -34,63 +34,106 @@
     --side-w: 340px;
   }
   * { box-sizing: border-box; }
-  html, body { height: 100%; margin: 0; }
-  body { display: flex; background: #1b1b1b; color: #f2f2f2; font-family: Roboto, "Noto Sans TC", sans-serif; overflow: hidden; }
+  /* ── 外殼（不是產品介面）：版型同 EZW AI Agent 原型，配色走 Launcher 深色 ── */
+  body { margin: 0; --page: #121314; --panel: #1c1d1f; --raise: #26272a; --ink: #ecedef; --ink-soft: #9a9ca3; --rule: #2e3034; --accent: #19baba; --done: #3ccf8e;
+    background: var(--page); color: var(--ink); font-family: "Noto Sans TC", "PingFang TC", sans-serif; color-scheme: dark; }
   button { font: inherit; color: inherit; cursor: pointer; }
   [hidden] { display: none !important; }
+  .wrap { max-width: 1760px; margin: 0 auto; padding: 20px 16px 40px; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; align-items: start; }
+  @media (max-width: 1000px) { .wrap { grid-template-columns: minmax(0, 1fr); } }
+  .pagehead { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 16px; }
+  .pagehead h1 { margin: 0; font-size: 1.4rem; font-weight: 500; }
+  .pagehead p { margin: 4px 0 0; color: var(--ink-soft); font-size: .88rem; line-height: 1.55; max-width: 80ch; }
+  .tools { display: flex; gap: 8px; }
+  .tools > button { font-size: .82rem; border: 1px solid var(--rule); background: var(--panel); border-radius: 999px; padding: 6px 14px; }
+  .tools > button:hover { border-color: var(--accent); }
+  .tabs { display: flex; gap: 4px; background: rgba(255, 255, 255, .06); border-radius: 999px; padding: 3px; }
+  .tabs button { border: 0; background: transparent; color: var(--ink-soft); border-radius: 999px; padding: 6px 16px; font-size: .82rem; white-space: nowrap; }
+  .tabs button[aria-pressed="true"] { background: var(--raise); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, .4); }
+  .v13 { display: inline-block; margin-left: 4px; padding: 0 5px; border-radius: 4px; background: rgba(25, 186, 186, .16); color: var(--accent); font: 500 .66rem/1.5 Roboto, sans-serif; vertical-align: 1px; }
 
-  /* ── 說明側欄（不是產品介面） ── */
-  .side { width: var(--side-w); flex: none; height: 100%; overflow-y: auto; padding: 22px 20px 40px; background: #242424; border-right: 1px solid #3b3b3b; font-size: 14px; line-height: 1.5; }
-  .side h1 { margin: 0 0 2px; font-size: 18px; font-weight: 500; }
-  .side .sub { margin: 0 0 16px; color: #b5b5b5; font-size: 13px; }
-  .side h2 { margin: 22px 0 8px; font-size: 12px; font-weight: 500; color: #959595; letter-spacing: .04em; }
-  .tabs { display: flex; gap: 4px; margin-bottom: 4px; }
-  .tabs button { flex: 1; padding: 7px 0; border: 1px solid #3b3b3b; border-radius: 6px; background: none; color: #b5b5b5; font-size: 13px; }
-  .tabs button[aria-selected="true"] { background: #333; color: #fff; border-color: #757575; }
-  .tasks { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-  .task { border: 1px solid #3b3b3b; border-radius: 8px; background: #1f1f1f; }
-  .task > button { width: 100%; display: flex; gap: 8px; align-items: flex-start; padding: 9px 10px; border: 0; background: none; text-align: left; }
-  .task .no { flex: none; width: 22px; color: #959595; font-variant-numeric: tabular-nums; }
-  .task .t { flex: 1; }
-  .task .tag { flex: none; padding: 0 6px; border-radius: 4px; font-size: 11px; line-height: 18px; background: #333; color: #b5b5b5; }
-  .task.done .tag { background: #12352a; color: #7fe0b6; }
-  .task.active { border-color: #19baba; }
-  .v13 { flex: none; margin-top: 1px; padding: 0 5px; border: 1px solid #19baba; border-radius: 4px; font-size: 11px; line-height: 16px; color: #19baba; }
-  .note .v13 { display: inline-block; margin: 0 2px; }
-  .task .steps { margin: 0; padding: 0 12px 10px 40px; color: #cccccc; font-size: 13px; }
-  .task .steps li + li { margin-top: 2px; }
-  .task .goal { padding: 0 12px 10px 40px; color: #7fe0b6; font-size: 12px; }
-  .group { margin: 12px 0 4px; color: #959595; font-size: 12px; }
-  .now { padding: 10px 12px; border-radius: 6px; background: #1b1b1b; display: grid; gap: 2px; }
-  .now b { font-weight: 500; }
-  .now .k { color: #959595; display: inline-block; width: 64px; }
-  .sim { display: grid; gap: 8px; }
+  /* 右側控制面板 */
+  .side { background: var(--panel); border: 1px solid var(--rule); border-radius: 12px; display: flex; flex-direction: column; max-height: calc(100vh - 40px); position: sticky; top: 20px; }
+  .side .sh { padding: 14px 16px 10px; border-bottom: 1px solid var(--rule); display: grid; gap: 8px; }
+  .side .sh b { font-size: .95rem; font-weight: 500; }
+  .side .sh small { font-size: .76rem; color: var(--ink-soft); line-height: 1.5; }
+  .rst { justify-self: start; font-size: .78rem; border: 1px solid var(--rule); background: transparent; border-radius: 999px; padding: 5px 12px; }
+  .rst:hover { border-color: var(--accent); }
+  .list { overflow-y: auto; padding: 8px; scrollbar-width: thin; scrollbar-color: #3a3c40 transparent; }
+  .ps { padding: 6px 8px 12px; border-bottom: 1px solid var(--rule); }
+  .ps:last-child { border-bottom: 0; }
+  .ps h4 { margin: 6px 0 8px; font-size: .8rem; font-weight: 500; }
+  .ps .grp { margin: 10px 0 6px; font-size: .72rem; color: var(--ink-soft); }
+  .ps .grp:first-child { margin-top: 2px; }
+  .tasks { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tk { display: inline-block; text-align: left; font-size: .76rem; line-height: 1.35; border: 1px solid var(--rule); background: transparent; border-radius: 999px; padding: 5px 12px; }
+  button.tk:hover { border-color: var(--accent); }
+  .tk .no { margin-right: 6px; color: var(--ink-soft); font: .7rem Roboto, sans-serif; }
+  .tk.on .no { color: var(--accent); }
+  .tk.done { color: var(--ink-soft); }
+  .tk.done::before { content: "✓ "; color: var(--done); }
+  .tk.on { flex-basis: 100%; border-color: var(--accent); background: rgba(25, 186, 186, .08); border-radius: 10px; padding: 10px 12px; display: grid; gap: 6px; }
+  .tk.on b { font-size: .84rem; font-weight: 500; }
+  .tk ol { margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: .78rem; line-height: 1.45; color: #c9cbd0; }
+  .tk .recap { font-size: .76rem; line-height: 1.55; background: rgba(60, 207, 142, .12); border-radius: 8px; padding: 6px 8px; }
+  .tk.on.done .recap::before { content: "✓ 已完成　"; color: var(--done); }
+  .now { display: grid; gap: 3px; font-size: .78rem; }
+  .now .k { color: var(--ink-soft); display: inline-block; width: 60px; }
+  .adv { border-top: 1px solid var(--rule); }
+  .adv summary { cursor: pointer; padding: 10px 8px; font-size: .78rem; color: var(--ink-soft); }
+  .adv summary:hover { color: var(--accent); }
+  .sim { display: grid; gap: 8px; font-size: .78rem; }
   .sim label { display: flex; gap: 8px; align-items: center; cursor: pointer; }
-  .sim select { flex: 1; padding: 5px 6px; border: 1px solid #4a4a4a; border-radius: 6px; background: #2e2e2e; color: inherit; font: inherit; }
+  .sim input[type="checkbox"] { margin: 0; accent-color: var(--accent); }
+  .sim select { flex: 1; min-width: 0; padding: 4px 8px; border: 1px solid var(--rule); border-radius: 8px; background: var(--raise); color: var(--ink); font: inherit; }
   .sim .row { display: flex; gap: 8px; align-items: center; }
-  .sim .row > span { width: 72px; color: #b5b5b5; flex: none; }
-  .open-btn { width: 100%; padding: 8px 10px; border: 1px solid #4a4a4a; border-radius: 6px; background: #2e2e2e; text-align: left; }
-  .open-btn:hover { background: #383838; }
-  .log { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; color: #cccccc; font-size: 13px; }
-  .log li:first-child { color: #fff; }
-  .rules { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; font-size: 13px; color: #cccccc; }
-  .rules li { padding: 8px 10px; border-radius: 6px; background: #1f1f1f; border-left: 3px solid #555; }
-  .rules li.guess { border-left-color: #ff8a3d; }
-  .rules li.open { border-left-color: #e2342a; }
-  .rules li.done { border-left-color: #19baba; }
-  .rules b { font-weight: 500; color: #fff; }
-  .ev { display: inline-block; margin-right: 6px; padding: 0 5px; border-radius: 4px; font-size: 11px; vertical-align: 1px; }
-  .ev-rule { background: #12352a; color: #7fe0b6; }
-  .ev-guess { background: #4a3a1a; color: #ffb86b; }
-  .ev-open { background: #4a1f1f; color: #ff9a92; }
-  .ev-done { background: #0f3a3a; color: #7fe6e6; }
-  .note { color: #959595; font-size: 12px; }
+  .sim .row > span { width: 60px; color: var(--ink-soft); flex: none; }
+  .open-btn { justify-self: start; font-size: .78rem; border: 1px solid var(--accent); background: rgba(25, 186, 186, .12); color: var(--accent); border-radius: 999px; padding: 5px 12px; }
+  .open-btn:hover { background: rgba(25, 186, 186, .22); }
+  .log { margin: 0; padding: 0; list-style: none; display: grid; gap: 3px; color: var(--ink-soft); font-size: .76rem; }
+  .log li:first-child { color: var(--ink); }
+  .ps .note { margin: 0; font-size: .74rem; color: var(--ink-soft); line-height: 1.55; }
+
+  /* 流程規則分頁 */
+  #rulesView { display: none; grid-column: 1 / -1; }
+  .wrap.rules #rulesView { display: block; }
+  .wrap.rules .viewport, .wrap.rules .side, .wrap.rules #fsBtn, .wrap.rules .howto { display: none; }
+  .wrap:not(.rules) .rintro { display: none; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 14px; font-size: .8rem; color: var(--ink-soft); }
+  .rtool { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 16px; }
+  .steps-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+  .steps-nav button { display: flex; align-items: center; gap: 6px; border: 1px solid var(--rule); background: var(--panel); border-radius: 999px; padding: 5px 12px; font-size: .8rem; }
+  .steps-nav button:hover { border-color: var(--accent); }
+  .steps-nav .n { color: var(--accent); font: 500 .74rem Roboto, sans-serif; }
+  .steps-nav .c { color: var(--ink-soft); font-size: .72rem; }
+  .steps-nav .p { padding: 0 6px; border-radius: 999px; background: rgba(255, 170, 60, .15); color: #f0b25a; font-size: .68rem; }
+  .steps-nav .arr { color: #4a4c52; font-size: .8rem; }
+  .rsecs { display: grid; gap: 14px; }
+  .rsec { background: var(--panel); border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; scroll-margin-top: 16px; }
+  .rsec > h3 { margin: 0; display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--rule); font-size: .95rem; font-weight: 500; }
+  .rsec > h3 .n { color: var(--accent); font: 500 .85rem Roboto, sans-serif; }
+  .rsec > h3 .c { margin-left: auto; color: var(--ink-soft); font-size: .74rem; font-weight: 400; }
+  .rsec ul { margin: 0; padding: 0; list-style: none; }
+  .rsec li { display: grid; grid-template-columns: 64px minmax(140px, 220px) 1fr; gap: 4px 14px; align-items: baseline; padding: 9px 16px; border-top: 1px solid rgba(255, 255, 255, .04); font-size: .8rem; line-height: 1.6; color: #b9bbc1; }
+  .rsec li:first-child { border-top: 0; }
+  .rsec li b { font-weight: 500; color: var(--ink); }
+  .rsec li .ev { justify-self: start; }
+  .rsec li.pending { background: rgba(255, 255, 255, .02); }
+  @media (max-width: 900px) { .rsec li { grid-template-columns: 64px 1fr; } .rsec li span:last-child { grid-column: 2; } }
+  .wrap.only-pending .rsec li:not(.pending), .wrap.only-pending .rsec.none { display: none; }
+  .ev { display: inline-block; padding: 0 8px; border-radius: 999px; font-size: .7rem; line-height: 1.6; }
+  .ev-rule { background: rgba(255, 255, 255, .08); color: var(--ink-soft); }
+  .ev-done { background: rgba(25, 186, 186, .16); color: var(--accent); }
+  .ev-guess { background: rgba(255, 170, 60, .15); color: #f0b25a; }
+  .ev-open { background: rgba(255, 100, 80, .16); color: #ff8a78; }
+  .legend .ev { margin-right: 4px; }
   .hint { position: absolute; left: 50%; top: 24px; transform: translateX(-50%); z-index: 30; max-width: 1100px; padding: 14px 24px; border-radius: 10px; background: #4a3a1a; border: 1px solid #ff8a3d; color: #ffd9b0; font-size: 22px; opacity: 0; transition: opacity .2s; pointer-events: none; }
   .hint.on { opacity: 1; }
   .hot .hotspot { outline: 3px dashed #ff4fa3; outline-offset: -3px; }
 
   /* ── 舞台：1920×1080，整體縮放 ── */
-  .viewport { position: relative; flex: 1; min-width: 0; height: 100%; overflow: hidden; }
+  .viewport { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 12px; background: #000; box-shadow: 0 6px 24px rgba(0, 0, 0, .5); }
+  body.focus .viewport { position: fixed; inset: 0; z-index: 100; width: auto; aspect-ratio: auto; border-radius: 0; }
   .scaler { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: center; }
   .stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #000; color: #fff; -webkit-font-smoothing: antialiased; line-height: 1.172; }
   .stage > img.bg { position: absolute; inset: 0; width: 1920px; height: 1080px; display: block; user-select: none; -webkit-user-drag: none; }
@@ -246,54 +289,53 @@
 </head>
 <body>
 
-<aside class="side">
-  <h1>MeetingRoom 情境原型</h1>
-  <p class="sub">UI Flow v1.3 × Meeting room GUI｜在右邊畫面直接操作</p>
-
-  <div class="tabs" role="tablist">
-    <button role="tab" data-tab="tasks" aria-selected="true">情境任務</button>
-    <button role="tab" data-tab="rules" aria-selected="false">流程規則</button>
+<div class="wrap" id="wrap">
+  <div class="pagehead">
+    <div>
+      <h1>MeetingRoom 情境原型</h1>
+      <p class="howto">① 選右側「測試任務」照步驟點畫面，完成會自動打勾。② 想換身分、網路或資料，展開「進階」。<span class="v13">v1.3</span> 是這版新增的功能。</p>
+      <p class="rintro">照流程順序排。「推定」和「待決定」要在 Handoff 前拍板，切「只看待拍板」就是那份清單。</p>
+    </div>
+    <div class="tools"><div class="tabs" id="vt"><button type="button" data-view="proto" aria-pressed="true">原型</button><button type="button" data-view="rules" aria-pressed="false">流程規則</button></div><button type="button" id="fsBtn">全螢幕</button></div>
   </div>
 
-  <div id="tabTasks">
-    <p class="note">點一個任務，畫面會切到那個情境的起點（身分、綁定狀態都幫你設好）。照步驟操作，達成目標會自動標「完成」。標<span class="v13">v1.3 新增</span>的是 UI Flow v1.3 新加的功能（預約會議、綁定空間），沒標的是既有的查看預約。</p>
-    <div id="tasks"></div>
-  </div>
+  <main class="viewport">
+    <div class="scaler" id="scaler">
+      <div class="stage" id="stage"></div>
+    </div>
+  </main>
 
-  <div id="tabRules" hidden>
-    <p class="note"><span class="ev ev-rule">UI Flow</span>照 UI Flow 文字規則做　<span class="ev ev-guess">推定</span>UI Flow 沒寫，我補的合理做法，待你確認　<span class="ev ev-open">待決定</span>沒做進原型，需要先拍板　<span class="ev ev-done">已定案</span>討論後定下的規則</p>
-    <ul class="rules" id="rules"></ul>
-  </div>
+  <section id="rulesView">
+    <p class="legend"><span><span class="ev ev-rule">UI Flow</span>照規格</span><span><span class="ev ev-done">已定案</span>討論後定下</span><span><span class="ev ev-guess">推定</span>UI Flow 沒寫，待確認</span><span><span class="ev ev-open">待決定</span>未實作，需拍板</span></p>
+    <div class="rtool"><nav class="steps-nav" id="rsteps"></nav><div class="tabs" id="rfilter"><button type="button" data-f="all" aria-pressed="true">全部</button><button type="button" data-f="pending" aria-pressed="false">只看待拍板</button></div></div>
+    <div class="rsecs" id="rules"></div>
+  </section>
 
-  <h2>現在的狀態</h2>
-  <div class="now" id="now"></div>
-
-  <h2>模擬條件（畫面上點不到的）</h2>
-  <div class="sim">
-    <button class="open-btn" id="openBtn">開啟 MeetingRoom（＝點桌面 App icon）</button>
-    <div class="row"><span>登入身分</span><select id="role"></select></div>
-    <label><input type="checkbox" id="linked"> 機台已綁定空間</label>
-    <label><input type="checkbox" id="net" checked> 網路正常</label>
-    <div class="row"><span>本週預約</span><select id="weekMode"><option value="normal">照預約資料</option><option value="none">沒有預約</option><option value="long">名稱超長</option></select></div>
-    <div class="row"><span>篩選選單</span><select id="filterMode"><option value="single">單選（點了就關）</option><option value="multi">多選（點外面才關）</option></select></div>
-    <label><input type="checkbox" id="failBook"> 下次按 Book 時，空間剛被別人訂走</label>
-    <label><input type="checkbox" id="failLink"> 下次按 Link 時，空間已不開放綁定</label>
-    <label><input type="checkbox" id="hotToggle"> 標出可以點的地方</label>
-    <button class="open-btn" id="resetBtn">全部重來</button>
-  </div>
-
-  <h2>剛剛的操作</h2>
-  <ul class="log" id="log"><li class="note">還沒有操作</li></ul>
-
-  <h2>說明</h2>
-  <p class="note">假設現在是 2026/12/11（五）11:05。桌面背景是 Figma 截圖，只有 MeetingRoom 視窗可以操作。畫面樣式照 Figma「◻️ Meeting room - 編輯與新增」的 Demo 與元件母體，顏色照 Android DS token（dialog-fill 黑 90%、section-fill gray-8、選取 selected-2）。像素以 Figma 為準。</p>
-</aside>
-
-<main class="viewport">
-  <div class="scaler" id="scaler">
-    <div class="stage" id="stage"></div>
-  </div>
-</main>
+  <aside class="side" aria-label="原型控制">
+    <div class="sh"><b>原型控制</b><small>假設現在是 2026/12/11（五）11:05。桌面是 Figma 截圖，只有 MeetingRoom 能點。</small><button type="button" class="rst" id="resetBtn">重設全部</button></div>
+    <div class="list">
+      <div class="ps"><h4>測試任務</h4><div id="tasks"></div></div>
+      <div class="ps"><h4>目前狀態</h4><div class="now" id="now"></div></div>
+      <details class="adv">
+        <summary>進階：自己切換情境</summary>
+        <div class="ps sim">
+          <button class="open-btn" id="openBtn">開啟 MeetingRoom</button>
+          <div class="row"><span>登入身分</span><select id="role"></select></div>
+          <label><input type="checkbox" id="linked"> 機台已綁定空間</label>
+          <label><input type="checkbox" id="net" checked> 網路正常</label>
+          <div class="row"><span>本週預約</span><select id="weekMode"><option value="normal">照預約資料</option><option value="none">沒有預約</option><option value="long">名稱超長</option></select></div>
+          <div class="row"><span>篩選選單</span><select id="filterMode"><option value="single">單選（點了就關）</option><option value="multi">多選（點外面才關）</option></select></div>
+          <label><input type="checkbox" id="mrsOff"> 管理員在 MRS 停用預約</label>
+          <label><input type="checkbox" id="failBook"> 下次按 Book 時，空間剛被別人訂走</label>
+          <label><input type="checkbox" id="failLink"> 下次按 Link 時，空間已不開放綁定</label>
+          <label><input type="checkbox" id="hotToggle"> 標出可以點的地方</label>
+        </div>
+        <div class="ps"><h4>操作紀錄</h4><ul class="log" id="log"></ul></div>
+        <div class="ps"><p class="note">樣式照 Meeting room GUI 與 Android DS token，像素以 Figma 為準。</p></div>
+      </details>
+    </div>
+  </aside>
+</div>
 
 <script>
 const $ = id => document.getElementById(id);
@@ -328,7 +370,7 @@ const RULES = [
   ['rule', '開啟與關閉', '點 App icon 開 MeetingRoom 視窗；點視窗外任何地方關閉。原型裡點桌面右側小工具也能開。'],
   ['rule', '首頁項目依身分', 'This week’s meetings：所有身分都看得到。Book a meeting：只有 User／AMS admin／Coordinator／Sub admin。'],
   ['rule', '機台未綁定', 'Local admin／Guest／User 只看到說明文字；AMS admin／Coordinator／Sub admin 多一顆 Link，進入 Link room or space。'],
-  ['rule', 'This week’s meetings', '只列本週、還沒結束的預約，依時間排序、最多 10 筆；沒有就顯示「No upcoming meetings」；斷線顯示「Internet disconnected」。'],
+  ['rule', 'This week’s meetings', '只列本週、還沒結束的預約，依時間排序、最多 10 筆；沒有就顯示「No upcoming meetings」；斷線顯示「No internet connection」。'],
   ['rule', 'Book a meeting 預設值', '日期帶今天；時間帶「現在所在的整點時段」1 小時（11:05 → 11:00–12:00）。'],
   ['rule', 'Title 檢查', '必填；含表情或特殊字元 → Invalid format；超過 60 字（含空白）→ Input exceeds…。邊打邊檢查。'],
   ['done', '沒有 Book 權限時的首頁（12/15 定案）', 'Guest／Local admin 保留 MeetingRoom 首頁，只顯示 This week’s meetings 一列，不直接跳進列表。'],
@@ -346,17 +388,19 @@ const RULES = [
   ['open', '篩選單選或多選', '預設單選：每個篩選只能選一個值，點了選單就關，tag 顯示所選值。左側「模擬條件 → 篩選選單」可切成多選對照：點選項不關、點外面才關，選兩個以上 tag 顯示「BQTW +1」。DS b_tag_dropdown 目前寫多選，定案後再同步。選單寬 295，接在 tag 正下方 4、左緣對齊；列高 56、字 18，打勾不影響高度。'],
   ['guess', 'Time picker', '點時盤選小時後自動切到分鐘（分鐘以 5 分為單位）；左下鍵盤圖示切換輸入模式。'],
   ['rule', '桌面小工具內容', '只列還沒結束的預約，最多兩筆：正在進行的標「Current」＋紅點，其次是下一場；有線上會議連結才顯示 Join；沒有預約顯示 No upcoming meetings；未綁定顯示 Not linked，管理員多一顆 Link，點了直接進 Link room or space。'],
-  ['guess', '小工具斷線提示的位置', 'UI Flow 只給文案「Unstable internet connection…」，GUI 沒有這個狀態。原型放在小工具最上方一行黃字，預約資料照舊顯示。'],
+  ['rule', '小工具斷線', '整個小工具只顯示「No internet connection」，不顯示預約資料（UI Flow 第 6 項；「資料可能不是最新」那一版第 4 項已討論後移除）。同時有多個狀態時，順序是斷線 → 未綁定 → 被停用 → 沒有預約。GUI 沒畫這個狀態，原型用 No upcoming 的置中版型。'],
   ['guess', '自己建的預約沒有 Join', 'Book a meeting 沒有填線上連結的欄位，所以從面板預約的會議在小工具上不顯示 Join。'],
   ['guess', 'Link 成功後首頁', '機台變已綁定，桌面小工具換成 Current；有預約權限的身分在首頁會看到 Book a meeting。'],
-  ['open', 'MRS 關閉預約（不顯示情境）', 'UI Flow 1-1 有寫，但 MeetingRoom 首頁 GUI 沒有這個狀態，原型沒做。'],
-  ['open', '斷線時按 Book／Link', 'UI Flow 沒定義；原型目前照正常流程走。'],
+  ['done', '被管理員停用（12/16 定案）', 'MRS 關掉 Enable room for meeting 或 Display schedule 時，照 UI Flow 在小工具顯示「MeetingRoom has been disabled by admin」，順序在斷線、未綁定之後。GUI 已補 MeetingRoom 元件的 Disabled 變體與 Demo。'],
+  ['guess', '停用時點小工具', '小工具不開視窗，跳 toast「MeetingRoom has been disabled by admin」（沿用 GUI 原本點 App icon 的 toast）。'],
+  ['open', '斷線時按 Book／Link', 'UI Flow 只寫了斷線時「看」的畫面（小工具、This week’s meetings），沒寫 Book a meeting 或 Link 畫面開著時斷線怎麼辦。原型目前照正常流程走。'],
+  ['done', '斷線文案統一（12/16 定案）', 'This week’s meetings 斷線照 UI Flow 用「No internet connection」，跟小工具同一句；GUI 原本的「Internet disconnected」已同步改掉。'],
 ];
 
 // ── 情境任務 ──
 // UI Flow 5.IFP 的 v1.3 version 標籤：新增預約會議功能、新增綁定 Room 功能
 let FILTER_MODE = 'single';
-const NEW13 = new Set([0, 1, 2, 3, 4, 5, 6, 9, 10, 11, 12]);
+const NEW13 = new Set([0, 1, 2, 3, 4, 5, 6, 9, 11, 12, 13]);
 const TASKS = [
   { g: '預約會議', t: '預約一場會議', setup: { role: 'User', linked: true }, done: 'seenNew',
     steps: ['點桌面右側的 MeetingRoom 小工具', '點 Book a meeting', 'Title 打會議名稱，時間維持 11:00–12:00', '按 Book，看到「Meeting created.」', '點視窗外關閉，看小工具變成 Current', '再開 This week’s meetings 確認也在列表'], goal: '在本週列表看到剛預約的會議（底色標示）' },
@@ -375,9 +419,11 @@ const TASKS = [
   { g: '查看預約', t: '看本週有哪些會議', setup: { role: 'User', linked: true }, done: 'weekOpened',
     steps: ['開啟 MeetingRoom', '點 This week’s meetings', '按左上返回鍵回首頁'], goal: '看到列表後返回' },
   { g: '查看預約', t: '網路斷線時看預約', setup: { role: 'User', linked: true, net: false }, done: 'weekOffline',
-    steps: ['開啟 MeetingRoom', '點 This week’s meetings'], goal: '看到「Internet disconnected」' },
+    steps: ['先看桌面小工具：只剩「No internet connection」', '點小工具開啟 MeetingRoom', '點 This week’s meetings'], goal: '看到「No internet connection」' },
   { g: '查看預約', t: '訪客身分：沒有預約入口', setup: { role: 'Guest', linked: true }, done: 'guestHome',
     steps: ['開啟 MeetingRoom', '確認首頁沒有 Book a meeting'], goal: '首頁只有 This week’s meetings' },
+  { g: '查看預約', t: '管理員停用 MeetingRoom', setup: { role: 'User', linked: true, mrsOff: true }, done: 'mrsOff',
+    steps: ['看桌面小工具：顯示「MeetingRoom has been disabled by admin」', '點小工具'], goal: '視窗沒開，只跳出停用提示' },
   { g: '綁定空間', t: '一般使用者遇到未綁定', setup: { role: 'User', linked: false }, done: 'unlinkedUser',
     steps: ['點桌面右側「Not linked」小工具', '看說明文字，沒有 Link 按鈕', '點視窗外關閉'], goal: '只看到說明，無法自己綁定' },
   { g: '綁定空間', t: '管理員綁定空間', setup: { role: 'AMS admin', linked: false }, done: 'linked',
@@ -403,7 +449,7 @@ const logs = [];
 
 function fresh(over = {}) {
   return {
-    screen: 'desktop', role: 'User', linked: true, net: true, weekMode: 'normal', failBook: false, failLink: false,
+    screen: 'desktop', role: 'User', linked: true, net: true, weekMode: 'normal', failBook: false, failLink: false, mrsOff: false,
     room: { n: 'Room1', b: 'BQTW', f: '3F', c: 10 },
     booked: JSON.parse(JSON.stringify(BASE_BOOKED)),
     form: null, picker: null, alert: null,
@@ -519,7 +565,7 @@ function viewHome() {
 
 function viewWeek() {
   let body;
-  if (!S.net) body = '<div class="center-msg">Internet disconnected</div>';
+  if (!S.net) body = '<div class="center-msg">No internet connection</div>';
   else {
     const items = weekItems();
     body = items.length
@@ -646,13 +692,16 @@ function upcoming() {
 }
 function viewWidget() {
   let body;
-  if (!S.linked) {
+  if (!S.net) {
+    body = '<div class="center"><p>No internet connection</p></div>';
+  } else if (!S.linked) {
     body = `<div class="center"><h4>Not linked</h4><p>Link the display to this room or space to show its schedule and allow bookings.</p>${CAN_LINK.includes(S.role) ? '<button class="lk hotspot" data-a="wgLink">Link</button>' : ''}</div>`;
+  } else if (S.mrsOff) {
+    body = '<div class="center"><p>MeetingRoom has been disabled by admin</p></div>';
   } else {
     const list = S.weekMode === 'none' ? [] : upcoming();
-    const warn = S.net ? '' : '<div class="warn">Unstable internet connection. Schedule may not be up to date</div>';
-    if (!list.length) body = warn + '<div class="center"><p>No upcoming meetings</p></div>';
-    else body = warn + list.map((x, i) => `<div class="item">${x.live ? '<span class="dot"></span>' : ''}<div class="txt">${x.live ? '<div class="cur">Current</div>' : ''}<div class="${i ? 't2' : 't1'}">${esc(x.t)}</div><div class="${i ? 'd2' : 'd1'}">${x.when}</div><div class="${i ? 'b2' : 'b1'}">${esc(x.who)}</div></div>${x.join ? '<button class="join hotspot" data-a="join">Join</button>' : ''}</div>`).join('');
+    if (!list.length) body = '<div class="center"><p>No upcoming meetings</p></div>';
+    else body = list.map((x, i) => `<div class="item">${x.live ? '<span class="dot"></span>' : ''}<div class="txt">${x.live ? '<div class="cur">Current</div>' : ''}<div class="${i ? 't2' : 't1'}">${esc(x.t)}</div><div class="${i ? 'd2' : 'd1'}">${x.when}</div><div class="${i ? 'b2' : 'b1'}">${esc(x.who)}</div></div>${x.join ? '<button class="join hotspot" data-a="join">Join</button>' : ''}</div>`).join('');
   }
   return `<div class="wg hotspot" data-a="open" role="button" aria-label="MeetingRoom 小工具">${body}</div>`;
 }
@@ -689,30 +738,31 @@ function render() {
 function renderSide() {
   let html = '', g = '';
   TASKS.forEach((t, i) => {
-    if (t.g !== g) { g = t.g; html += `<div class="group">${g}</div>`; }
-    const on = activeTask === i;
-    html += `<div class="task${on ? ' active' : ''}${done.has(i) ? ' done' : ''}"><button data-task="${i}"><span class="no">${pad(i + 1)}</span><span class="t">${t.t}</span>${NEW13.has(i) ? '<span class="v13">v1.3 新增</span>' : ''}<span class="tag">${done.has(i) ? '完成' : on ? '進行中' : '開始'}</span></button>`
-      + (on ? `<ol class="steps">${t.steps.map(s => `<li>${s}</li>`).join('')}</ol><div class="goal">目標：${t.goal}</div>` : '') + '</div>';
+    if (t.g !== g) { if (g) html += '</div>'; g = t.g; html += `<div class="grp">${g}</div><div class="tasks">`; }
+    const on = activeTask === i, cls = `tk${on ? ' on' : ''}${done.has(i) ? ' done' : ''}`, v = NEW13.has(i) ? '<span class="v13">v1.3</span>' : '';
+    html += on ? `<div class="${cls}"><b><span class="no">${pad(i + 1)}</span>${t.t}${v}</b><ol>${t.steps.map(x => `<li>${x}</li>`).join('')}</ol><div class="recap">目標：${t.goal}</div></div>`
+      : `<button type="button" class="${cls}" data-task="${i}"><span class="no">${pad(i + 1)}</span>${t.t}${v}</button>`;
   });
+  html += '</div>';
   $('tasks').innerHTML = html;
   $('now').innerHTML = `<div><span class="k">畫面</span><b>${NAMES[S.screen]}${S.picker ? `＋${S.picker.type === 'date' ? 'Date picker' : 'Time picker'}` : ''}${S.alert ? '＋錯誤對話框' : ''}</b></div>
     <div><span class="k">身分</span>${S.role}</div><div><span class="k">機台</span>${S.linked ? `已綁定 ${esc(S.room.n)}` : '未綁定'}</div>
     <div><span class="k">可用功能</span>${[CAN_BOOK.includes(S.role) ? '預約' : '', CAN_LINK.includes(S.role) ? '綁定' : '', '查看'].filter(Boolean).join('、')}</div>`;
   $('role').value = S.role; $('linked').checked = S.linked; $('net').checked = S.net;
-  $('weekMode').value = S.weekMode; $('failBook').checked = S.failBook; $('failLink').checked = S.failLink;
-  $('log').innerHTML = logs.length ? logs.map(l => `<li>${esc(l)}</li>`).join('') : '<li class="note">還沒有操作</li>';
+  $('weekMode').value = S.weekMode; $('failBook').checked = S.failBook; $('failLink').checked = S.failLink; $('mrsOff').checked = S.mrsOff;
+  $('log').innerHTML = logs.length ? logs.map(l => `<li>${esc(l)}</li>`).join('') : '<li>還沒有操作</li>';
 }
 
 // ── 操作 ──
 const A = {
-  open: () => openApp(),
+  open: () => { if (S.mrsOff && S.linked && S.net) { act('MeetingRoom 已停用，點了只跳提示', 'mrsOff'); render(); toast('MeetingRoom has been disabled by admin'); return; } openApp(); },
   wgLink: () => { S.link = { b: [], f: [], c: [], sel: null, menu: null, gone: S.link.gone }; go('link', '點小工具上的 Link，直接進 Link room or space', 'wgLink'); },
   join: () => { act('點 Join'); hint('Join 會開啟會議的線上連結（不在這次範圍）'); renderSide(); },
   outside: () => closeApp(),
   toHome: () => { const from = S.screen; S.form = null; go('home', from === 'week' ? '從本週會議返回首頁' : '從 Book a meeting 返回首頁', from === 'week' ? 'weekBack' : null); },
   toWeek: () => {
     go('week', '進入 This week’s meetings', 'weekOpened');
-    if (!S.net) act('看到 Internet disconnected', 'weekOffline');
+    if (!S.net) act('看到 No internet connection', 'weekOffline');
     else if (S.weekMode === 'normal' && weekItems().some(x => x[3])) act('在本週列表看到剛預約的會議', 'seenNew');
     renderSide();
   },
@@ -826,10 +876,28 @@ function onTitle(input) {
 
 // ── 側欄 ──
 $('role').innerHTML = ROLES.map(r => `<option>${r}</option>`).join('');
-$('rules').innerHTML = RULES.map(([k, t, d]) => `<li class="${k}"><span class="ev ev-${k}">${{ rule: 'UI Flow', guess: '推定', open: '待決定', done: '已定案' }[k]}</span><b>${t}</b><br>${d}</li>`).join('');
-document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
-  document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-selected', x === b));
-  $('tabTasks').hidden = b.dataset.tab !== 'tasks'; $('tabRules').hidden = b.dataset.tab !== 'rules';
+const RSEC = [['開啟與首頁', 0], ['Book a meeting', 1], ['Link room or space', 1], ['桌面小工具', 0], ['UI Flow／GUI 對不上或沒寫', 0]];
+const RULE_SEC = [0, 0, 0, 0, 1, 1, 0, 1, 1, 1, 1, 1, 2, 2, 1, 1, 2, 2, 2, 1, 3, 3, 3, 2, 3, 3, 4, 0];
+const EVN = { rule: 'UI Flow', guess: '推定', open: '待決定', done: '已定案' };
+const isPend = k => k === 'guess' || k === 'open';
+$('rules').innerHTML = RSEC.map(([name, v], si) => {
+  const rs = RULES.filter((_, i) => RULE_SEC[i] === si), pc = rs.filter(r => isPend(r[0])).length;
+  return `<section class="rsec${pc ? '' : ' none'}" id="rsec${si}"><h3><span class="n">${si + 1}</span>${name}${v ? '<span class="v13">v1.3</span>' : ''}<span class="c">${rs.length} 條${pc ? `・待拍板 ${pc}` : ''}</span></h3><ul>`
+    + rs.map(([k, t, d]) => `<li class="${isPend(k) ? 'pending' : ''}"><span class="ev ev-${k}">${EVN[k]}</span><b>${t}</b><span>${d}</span></li>`).join('') + '</ul></section>';
+}).join('');
+$('rsteps').innerHTML = RSEC.map(([name], si) => {
+  const rs = RULES.filter((_, i) => RULE_SEC[i] === si), pc = rs.filter(r => isPend(r[0])).length;
+  return `${si ? '<span class="arr">→</span>' : ''}<button type="button" data-sec="${si}"><span class="n">${si + 1}</span>${name}<span class="c">${rs.length}</span>${pc ? `<span class="p">${pc}</span>` : ''}</button>`;
+}).join('');
+$('rsteps').addEventListener('click', e => { const b = e.target.closest('[data-sec]'); if (b) $('rsec' + b.dataset.sec).scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+$('rfilter').addEventListener('click', e => {
+  const b = e.target.closest('[data-f]'); if (!b) return;
+  $('rfilter').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  $('wrap').classList.toggle('only-pending', b.dataset.f === 'pending');
+});
+document.querySelectorAll('#vt button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('#vt button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  $('wrap').classList.toggle('rules', b.dataset.view === 'rules'); if (b.dataset.view === 'proto') fit();
 }));
 $('tasks').addEventListener('click', e => {
   const b = e.target.closest('[data-task]'); if (!b) return;
@@ -844,6 +912,7 @@ $('linked').addEventListener('change', e => { S.linked = e.target.checked; act(S
 $('net').addEventListener('change', e => { S.net = e.target.checked; act(S.net ? '網路恢復' : '網路斷線'); render(); });
 $('filterMode').addEventListener('change', e => { FILTER_MODE = e.target.value; Object.assign(S.link, { b: [], f: [], c: [], menu: null }); act(`篩選選單切成${FILTER_MODE === 'single' ? '單選' : '多選'}`); render(); });
 $('weekMode').addEventListener('change', e => { S.weekMode = e.target.value; act('本週預約資料切換'); render(); });
+$('mrsOff').addEventListener('change', e => { S.mrsOff = e.target.checked; act(S.mrsOff ? 'MRS 停用預約' : 'MRS 恢復預約'); if (S.mrsOff) S.screen = 'desktop', S.form = null, S.picker = null; render(); });
 $('failBook').addEventListener('change', e => { S.failBook = e.target.checked; renderSide(); });
 $('failLink').addEventListener('change', e => { S.failLink = e.target.checked; renderSide(); });
 $('hotToggle').addEventListener('change', e => document.body.classList.toggle('hot', e.target.checked));
@@ -854,6 +923,24 @@ function fit() {
   $('scaler').style.transform = `translate(-50%, -50%) scale(${s})`;
 }
 addEventListener('resize', fit);
+const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+function setFocus(on) {
+  document.body.classList.toggle('focus', on);
+  $('fsBtn').textContent = on ? '離開全螢幕' : '全螢幕';
+  fit();
+}
+$('fsBtn').addEventListener('click', () => {
+  if (document.body.classList.contains('focus')) {
+    if (fsEl()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    setFocus(false);
+    return;
+  }
+  setFocus(true);
+  const de = document.documentElement, req = de.requestFullscreen || de.webkitRequestFullscreen;
+  if (req) Promise.resolve(req.call(de)).catch(() => {});
+});
+['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, () => { if (!fsEl()) setFocus(false); }));
+addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('focus') && !fsEl()) setFocus(false); });
 S = fresh(); fit(); render();
 </script>
 </body>
