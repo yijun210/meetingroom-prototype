@@ -138,7 +138,7 @@
   .stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #000; color: #fff; font-family: Roboto, "Noto Sans TC", sans-serif; -webkit-font-smoothing: antialiased; line-height: 1.172; }
   .stage > img.bg { position: absolute; inset: 0; width: 1920px; height: 1080px; display: block; user-select: none; -webkit-user-drag: none; }
   /* MeetingRoom widget（桌面小工具，照 Corp Launcher 母體 17416:126436） */
-  .wg { position: absolute; left: 1172px; top: 493px; width: 490px; height: 342px; display: flex; flex-direction: column; padding: 0 24px; border-radius: 20px; background: rgba(0, 0, 0, .4); color: #fff; text-shadow: 0 1px 4px rgba(0, 0, 0, .25); cursor: pointer; text-align: left; }
+  .wg { position: absolute; left: 1172px; top: 493px; width: 490px; height: 342px; display: flex; flex-direction: column; padding: 0 24px; border-radius: 20px; background: rgba(0, 0, 0, .4); color: #fff; text-shadow: 0 1px 4px rgba(0, 0, 0, .25); text-align: left; }
   .wg .item { flex: 1; display: flex; align-items: center; gap: 16px; padding: 0 0 0 20px; position: relative; min-height: 0; }
   .wg .item + .item { border-top: 1px solid rgba(255, 255, 255, .15); }
   .wg .txt { flex: 1; min-width: 0; }
@@ -157,6 +157,12 @@
   .wg .center .lk { margin-top: 8px; padding: 6px 16px; border: 0; border-radius: 4px; background: var(--bq-color-btn-primary-fill); font-size: 16px; text-shadow: none; }
   .wg .warn { flex: none; margin: 16px 0 -4px; font-size: 14px; color: #ffcf6b; }
   .catcher { position: absolute; inset: 0; z-index: 5; }
+  .aa-btn { position: absolute; left: 1132px; top: 1000px; width: 80px; height: 80px; border: 0; border-radius: 8px; background: none; }
+  .aa-btn:hover { background: rgba(255, 255, 255, .12); }
+  .aa { position: absolute; z-index: 10; left: 640px; top: 180px; width: 640px; height: 720px; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 20px rgba(0, 0, 0, .5); }
+  .aa img { display: block; width: 640px; height: 720px; }
+  .aa-mr { position: absolute; left: 44px; top: 231px; width: 100px; height: 98px; border: 0; border-radius: 8px; background: none; }
+  .aa-mr:hover { background: var(--bq-color-behavior-hover); }
   .scrim { position: absolute; inset: 0; z-index: 15; background: var(--bq-color-dialog-basic-overlay); }
 
   /* b_dialog_custom */
@@ -367,7 +373,7 @@ const ICON = {
 
 // ── 流程規則（側欄「流程規則」分頁） ──
 const RULES = [
-  ['rule', '開啟與關閉', '點 App icon 開 MeetingRoom 視窗；點視窗外任何地方關閉。原型裡點桌面右側小工具也能開。'],
+  ['rule', '開啟與關閉', '點下方 toolbar 的 All apps → 在 All apps 視窗點 MeetingRoom，開啟 MeetingRoom 視窗；點視窗外任何地方關閉。桌面小工具本身不能點，只有上面的 Join、Link 按鈕可以點。'],
   ['rule', '首頁項目依身分', 'This week’s meetings：所有身分都看得到。Book a meeting：只有 User／AMS admin／Coordinator／Sub admin。'],
   ['rule', '機台未綁定', 'Local admin／Guest／User 只看到說明文字；AMS admin／Coordinator／Sub admin 多一顆 Link，進入 Link room or space。'],
   ['rule', 'This week’s meetings', '只列本週、還沒結束的預約，依時間排序、最多 10 筆；沒有就顯示「No upcoming meetings」；斷線顯示「No internet connection」。'],
@@ -392,7 +398,7 @@ const RULES = [
   ['guess', '自己建的預約沒有 Join', 'Book a meeting 沒有填線上連結的欄位，所以從面板預約的會議在小工具上不顯示 Join。'],
   ['guess', 'Link 成功後首頁', '機台變已綁定，桌面小工具換成 Current；有預約權限的身分在首頁會看到 Book a meeting。'],
   ['done', '被管理員停用（12/16 定案）', 'MRS 關掉 Enable room for meeting 或 Display schedule 時，照 UI Flow 在小工具顯示「MeetingRoom has been disabled by admin」，順序在斷線、未綁定之後。GUI 已補 MeetingRoom 元件的 Disabled 變體與 Demo。'],
-  ['guess', '停用時點小工具', '小工具不開視窗，跳 toast「MeetingRoom has been disabled by admin」（沿用 GUI 原本點 App icon 的 toast）。'],
+  ['guess', '停用時點 App', '在 All apps 點 MeetingRoom 不開視窗，只跳 toast「MeetingRoom has been disabled by admin」（沿用 GUI 原本點 App icon 的 toast）。'],
   ['open', '斷線時按 Book／Link', 'UI Flow 只寫了斷線時「看」的畫面（小工具、This week’s meetings），沒寫 Book a meeting 或 Link 畫面開著時斷線怎麼辦。原型目前照正常流程走。'],
   ['done', '斷線文案統一（12/16 定案）', 'This week’s meetings 斷線照 UI Flow 用「No internet connection」，跟小工具同一句；GUI 原本的「Internet disconnected」已同步改掉。'],
 ];
@@ -400,10 +406,10 @@ const RULES = [
 // ── 情境任務 ──
 // UI Flow 5.IFP 的 v1.3 version 標籤：新增預約會議功能、新增綁定 Room 功能
 let FILTER_MODE = 'single';
-const NEW13 = new Set([0, 1, 2, 3, 4, 5, 6, 9, 11, 12, 13]);
+const NEW13 = new Set([0, 1, 2, 3, 4, 5, 6, 9, 12, 13, 14]);
 const TASKS = [
   { g: '預約會議', t: '預約一場會議', setup: { role: 'User', linked: true }, done: 'seenNew',
-    steps: ['點桌面右側的 MeetingRoom 小工具', '點 Book a meeting', 'Title 打會議名稱，時間維持 11:00–12:00', '按 Book，看到「Meeting created.」', '點視窗外關閉，看小工具變成 Current', '再開 This week’s meetings 確認也在列表'], goal: '在本週列表看到剛預約的會議（底色標示）' },
+    steps: ['點下方 toolbar 的 All apps，再點 MeetingRoom', '點 Book a meeting', 'Title 打會議名稱，時間維持 11:00–12:00', '按 Book，看到「Meeting created.」', '點視窗外關閉，看小工具變成 Current', '再開 This week’s meetings 確認也在列表'], goal: '在本週列表看到剛預約的會議（底色標示）' },
   { g: '預約會議', t: '標題打了表情符號', setup: { role: 'User', linked: true }, done: 'titleFixed',
     steps: ['開啟 → Book a meeting', 'Title 打「Weekly sync 🎉」，看錯誤訊息', '把 🎉 刪掉，錯誤消失'], goal: '錯誤出現後再修好' },
   { g: '預約會議', t: '結束時間選得比開始早', setup: { role: 'User', linked: true }, done: 'invalidTime',
@@ -419,15 +425,17 @@ const TASKS = [
   { g: '查看預約', t: '看本週有哪些會議', setup: { role: 'User', linked: true }, done: 'weekOpened',
     steps: ['開啟 MeetingRoom', '點 This week’s meetings', '按左上返回鍵回首頁'], goal: '看到列表後返回' },
   { g: '查看預約', t: '網路斷線時看預約', setup: { role: 'User', linked: true, net: false }, done: 'weekOffline',
-    steps: ['先看桌面小工具：只剩「No internet connection」', '點小工具開啟 MeetingRoom', '點 This week’s meetings'], goal: '看到「No internet connection」' },
+    steps: ['先看桌面小工具：只剩「No internet connection」', '從 All apps 開啟 MeetingRoom', '點 This week’s meetings'], goal: '看到「No internet connection」' },
   { g: '查看預約', t: '訪客身分：沒有預約入口', setup: { role: 'Guest', linked: true }, done: 'guestHome',
     steps: ['開啟 MeetingRoom', '確認首頁沒有 Book a meeting'], goal: '首頁只有 This week’s meetings' },
   { g: '查看預約', t: '管理員停用 MeetingRoom', setup: { role: 'User', linked: true, mrsOff: true }, done: 'mrsOff',
-    steps: ['看桌面小工具：顯示「MeetingRoom has been disabled by admin」', '點小工具'], goal: '視窗沒開，只跳出停用提示' },
+    steps: ['看桌面小工具：顯示「MeetingRoom has been disabled by admin」', '點 toolbar 的 All apps，再點 MeetingRoom'], goal: '視窗沒開，只跳出停用提示' },
+  { g: '查看預約', t: '從 All apps 開啟 MeetingRoom', setup: { role: 'User', linked: true }, done: 'aaOpen',
+    steps: ['點下方 toolbar 的 All apps（九宮格）', '在 Recommend 點 MeetingRoom'], goal: '開啟 MeetingRoom 首頁' },
   { g: '綁定空間', t: '一般使用者遇到未綁定', setup: { role: 'User', linked: false }, done: 'unlinkedUser',
-    steps: ['點桌面右側「Not linked」小工具', '看說明文字，沒有 Link 按鈕', '點視窗外關閉'], goal: '只看到說明，無法自己綁定' },
+    steps: ['看桌面小工具：「Not linked」，沒有 Link 按鈕', '從 All apps 開啟 MeetingRoom', '看說明文字，點視窗外關閉'], goal: '只看到說明，無法自己綁定' },
   { g: '綁定空間', t: '管理員綁定空間', setup: { role: 'AMS admin', linked: false }, done: 'linked',
-    steps: ['點「Not linked」小工具 → Link', 'Building 選 BQTW、Capacity 選 101+，看到沒結果', '按 Clear filters', '選 Room1 → Next → Link'], goal: '看到「Linked to Room1」，小工具變成 Current' },
+    steps: ['點「Not linked」小工具上的 Link 按鈕', 'Building 選 BQTW、Capacity 選 101+，看到沒結果', '按 Clear filters', '選 Room1 → Next → Link'], goal: '看到「Linked to Room1」，小工具變成 Current' },
   { g: '綁定空間', t: '綁定時空間已不可用', setup: { role: 'AMS admin', linked: false, failLink: true }, done: 'linkFailOk',
     steps: ['開啟 → Link', '選 Room1 → Next → Link', '看到 Unable to link，按 OK', '確認 Room1 從列表消失'], goal: '回到選擇頁、列表已更新' },
 ];
@@ -690,6 +698,9 @@ function upcoming() {
   }
   return out.sort((a, b) => a.at - b.at).slice(0, 2);
 }
+function viewAllApps() {
+  return '<div class="aa anim"><img src="assets/dlg-allapps.webp" alt="All apps：Apps／Widgets／Bookmark"><button class="aa-mr hotspot" data-a="aaOpen" aria-label="MeetingRoom"></button></div>';
+}
 function viewWidget() {
   let body;
   if (!S.net) {
@@ -703,17 +714,17 @@ function viewWidget() {
     if (!list.length) body = '<div class="center"><p>No upcoming meetings</p></div>';
     else body = list.map((x, i) => `<div class="item">${x.live ? '<span class="dot"></span>' : ''}<div class="txt">${x.live ? '<div class="cur">Current</div>' : ''}<div class="${i ? 't2' : 't1'}">${esc(x.t)}</div><div class="${i ? 'd2' : 'd1'}">${x.when}</div><div class="${i ? 'b2' : 'b1'}">${esc(x.who)}</div></div>${x.join ? '<button class="join hotspot" data-a="join">Join</button>' : ''}</div>`).join('');
   }
-  return `<div class="wg hotspot" data-a="open" role="button" aria-label="MeetingRoom 小工具">${body}</div>`;
+  return `<div class="wg" aria-label="MeetingRoom 小工具">${body}</div>`;
 }
 
-const VIEWS = { home: viewHome, week: viewWeek, book: viewBook, link: viewLink, confirm: viewConfirm };
-const NAMES = { desktop: '桌面（視窗關閉）', home: 'MeetingRoom 首頁', week: 'This week’s meetings', book: 'Book a meeting', link: 'Link room or space｜選擇空間', confirm: 'Link room or space｜確認綁定' };
+const VIEWS = { allapps: viewAllApps, home: viewHome, week: viewWeek, book: viewBook, link: viewLink, confirm: viewConfirm };
+const NAMES = { desktop: '桌面（視窗關閉）', allapps: 'All apps', home: 'MeetingRoom 首頁', week: 'This week’s meetings', book: 'Book a meeting', link: 'Link room or space｜選擇空間', confirm: 'Link room or space｜確認綁定' };
 
 function render() {
   const focus = document.activeElement && document.activeElement.id === 'title' ? [$('title').selectionStart, $('title').selectionEnd] : null;
   const toastOn = $('toast') && $('toast').classList.contains('on') ? $('toast').textContent : null;
   const hintOn = $('hint') && $('hint').classList.contains('on') ? $('hint').textContent : null;
-  let html = '<img class="bg" src="assets/bg-desktop.webp" alt="">' + viewWidget();
+  let html = '<img class="bg" src="assets/bg-desktop.webp" alt="">' + viewWidget() + '<button class="aa-btn hotspot" data-a="allApps" aria-label="All apps"></button>';
   if (S.screen !== 'desktop') html += '<div class="catcher" data-a="outside"></div>' + VIEWS[S.screen]();
   if (S.picker) html += `<div class="scrim" data-a="pkCancel"></div>` + (S.picker.type === 'date' ? viewDatePicker() : viewTimePicker());
   if (S.alert) html += viewAlert();
@@ -758,7 +769,12 @@ const A = {
   open: () => { if (S.mrsOff && S.linked && S.net) { act('MeetingRoom 已停用，點了只跳提示', 'mrsOff'); render(); toast('MeetingRoom has been disabled by admin'); return; } openApp(); },
   wgLink: () => { S.link = { b: [], f: [], c: [], sel: null, menu: null, gone: S.link.gone }; go('link', '點小工具上的 Link，直接進 Link room or space', 'wgLink'); },
   join: () => { act('點 Join'); hint('Join 會開啟會議的線上連結（不在這次範圍）'); renderSide(); },
-  outside: () => closeApp(),
+  outside: () => S.screen === 'allapps' ? go('desktop', '點視窗外，關閉 All apps') : closeApp(),
+  allApps: () => { S.form = null; S.picker = null; go('allapps', '點 toolbar 的 All apps', 'allApps'); },
+  aaOpen: () => {
+    if (S.mrsOff && S.linked && S.net) { go('desktop', '在 All apps 點 MeetingRoom，已停用只跳提示', 'mrsOff'); toast('MeetingRoom has been disabled by admin'); return; }
+    act('在 All apps 點 MeetingRoom', 'aaOpen'); openApp();
+  },
   toHome: () => { const from = S.screen; S.form = null; go('home', from === 'week' ? '從本週會議返回首頁' : '從 Book a meeting 返回首頁', from === 'week' ? 'weekBack' : null); },
   toWeek: () => {
     go('week', '進入 This week’s meetings', 'weekOpened');
@@ -906,7 +922,7 @@ $('tasks').addEventListener('click', e => {
   S = fresh(TASKS[activeTask].setup); logs.length = 0;
   act(`開始情境：${TASKS[activeTask].t}`); render();
 });
-$('openBtn').addEventListener('click', () => { if (S.screen === 'desktop') openApp(); });
+$('openBtn').addEventListener('click', () => { if (S.screen === 'desktop') A.open(); });
 $('role').addEventListener('change', e => { S.role = e.target.value; act(`身分改成 ${S.role}`); if (S.screen !== 'desktop') S.screen = 'home', S.form = null, S.picker = null; render(); });
 $('linked').addEventListener('change', e => { S.linked = e.target.checked; act(S.linked ? '機台改成已綁定' : '機台改成未綁定'); if (S.screen !== 'desktop') S.screen = 'home', S.form = null, S.picker = null; render(); });
 $('net').addEventListener('change', e => { S.net = e.target.checked; act(S.net ? '網路恢復' : '網路斷線'); render(); });
