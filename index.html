@@ -195,7 +195,7 @@
   .btn.outline-sm { min-width: 0; height: 44px; padding: 0 28px; border: 1.5px solid var(--bq-white); background: none; font-size: 18px; }
 
   /* Book a meeting */
-  .form { flex: 1; min-height: 0; overflow-y: auto; padding: 20px 20px 0; display: flex; flex-direction: column; gap: 14px; scrollbar-width: none; }
+  .form { flex: 1; min-height: 0; overflow-y: auto; padding: 36px 44px 0; display: flex; flex-direction: column; gap: 20px; scrollbar-width: none; }
   .booking-for { padding: 16px 16px 18px; border-radius: 8px; background: var(--bq-color-dialog-section-fill); }
   .booking-for .l { font-size: 12px; color: rgba(255, 255, 255, .8); }
   .booking-for .n { margin-top: 4px; font-size: 20px; font-weight: 500; }
@@ -212,6 +212,7 @@
   .sup .c { margin-left: auto; flex: none; }
   .sup.has-err .c { color: var(--bq-color-status-error); }
   .times { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .times .sup:empty { display: none; }
   .booked { font-size: 13px; color: rgba(255, 255, 255, .85); padding-bottom: 8px; }
   .booked div + div { margin-top: 4px; color: rgba(255, 255, 255, .7); }
 
@@ -326,7 +327,7 @@
         <summary>進階：自己切換情境</summary>
         <div class="ps sim">
           <button class="open-btn" id="openBtn">開啟 MeetingRoom</button>
-          <div class="row"><span>登入身分</span><select id="role"></select></div>
+          <div class="row"><span>身分</span><select id="role"></select></div>
           <label><input type="checkbox" id="linked"> 機台已綁定空間</label>
           <label><input type="checkbox" id="net" checked> 網路正常</label>
           <div class="row"><span>本週預約</span><select id="weekMode"><option value="normal">照預約資料</option><option value="none">沒有預約</option><option value="long">名稱超長</option></select></div>
@@ -348,9 +349,9 @@ const $ = id => document.getElementById(id);
 const NOW = { y: 2026, m: 11, d: 11, min: 11 * 60 + 5 };
 const TODAY = new Date(NOW.y, NOW.m, NOW.d);
 const MAX_DATE = new Date(NOW.y + 3, NOW.m, NOW.d);
-const ROLES = ['Guest', 'Local admin', 'User', 'AMS admin', 'Coordinator', 'Sub admin'];
-const CAN_BOOK = ['User', 'AMS admin', 'Coordinator', 'Sub admin'];
-const CAN_LINK = ['AMS admin', 'Coordinator', 'Sub admin'];
+const ROLE_GROUPS = [['AMS on：Admin / Sub Admin', ['Admin', 'Sub Admin']], ['AMS on：一般 User / Coordinator', ['User', 'Coordinator']], ['AMS on：Local Admin / Guest', ['Local Admin', 'Guest']], ['AMS off', ['AMS off']]];
+const CAN_BOOK = ['Admin', 'Sub Admin', 'User', 'Coordinator'];
+const CAN_LINK = ['Admin', 'Sub Admin'];
 const CAPS = [['1-5', 1, 5], ['6-10', 6, 10], ['11-20', 11, 20], ['21-50', 21, 50], ['51-100', 51, 100], ['101+', 101, 1e9]];
 const ROOMS = [
   { n: 'Room1', b: 'BQTW', f: '3F', c: 10 }, { n: 'Room2', b: 'BQTW', f: '3F', c: 5 },
@@ -374,12 +375,12 @@ const ICON = {
 // ── 流程規則（側欄「流程規則」分頁） ──
 const RULES = [
   ['rule', '開啟與關閉', '點下方 toolbar 的 All apps → 在 All apps 視窗點 MeetingRoom，開啟 MeetingRoom 視窗；點視窗外任何地方關閉。桌面小工具本身不能點，只有上面的 Join、Link 按鈕可以點。'],
-  ['rule', '首頁項目依身分', 'This week’s meetings：所有身分都看得到。Book a meeting：只有 User／AMS admin／Coordinator／Sub admin。'],
-  ['rule', '機台未綁定', 'Local admin／Guest／User 只看到說明文字；AMS admin／Coordinator／Sub admin 多一顆 Link，進入 Link room or space。'],
+  ['done', '各身分權限（12/22 定案）', '看本週會議：全部身分。新增會議：AMS on 的 Admin／Sub Admin／User／Coordinator。綁定空間：只有 AMS on 的 Admin／Sub Admin。Local Admin／Guest 與 AMS off 只能看。'],
+  ['rule', '機台未綁定', '只有 Admin／Sub Admin 多一顆 Link，進入 Link room or space；其他身分（含 AMS off）只看到說明文字。'],
   ['rule', 'This week’s meetings', '只列本週、還沒結束的預約，依時間排序、最多 10 筆；沒有就顯示「No upcoming meetings」；斷線顯示「No internet connection」。'],
   ['rule', 'Book a meeting 預設值', '日期帶今天；時間帶「現在所在的整點時段」1 小時（11:05 → 11:00–12:00）。'],
   ['rule', 'Title 檢查', '必填；含表情或特殊字元 → Invalid format；超過 60 字（含空白）→ Input exceeds…。邊打邊檢查。'],
-  ['done', '沒有 Book 權限時的首頁（12/15 定案）', 'Guest／Local admin 保留 MeetingRoom 首頁，只顯示 This week’s meetings 一列，不直接跳進列表。'],
+  ['done', '沒有 Book 權限時的首頁（12/15 定案）', 'Local Admin／Guest／AMS off 保留 MeetingRoom 首頁，只顯示 This week’s meetings 一列，不直接跳進列表。'],
   ['done', '不能預約過去的時間（12/15 定案）', '選今天時，Start time 早於當下整點時段（11:05 → 早於 11:00）就在 Start time 下方顯示 Invalid time.，Book 不能按。用整點時段而不是 11:05，是為了跟「預設帶當下整點時段」一致，打開時不會一開始就報錯。'],
   ['done', 'Book 填到一半點視窗外（12/15 定案）', '照 UI Flow 直接關閉，填過的內容不保留。'],
   ['rule', '時間檢查（只顯示一則）', '先判 End 不晚於 Start → Invalid time.；再判與已預約時段重疊 → This room is booked HH:MM - HH:MM。有錯 Book 不能按。'],
@@ -434,9 +435,9 @@ const TASKS = [
     steps: ['點下方 toolbar 的 All apps（九宮格）', '在 Recommend 點 MeetingRoom'], goal: '開啟 MeetingRoom 首頁' },
   { g: '綁定空間', t: '一般使用者遇到未綁定', setup: { role: 'User', linked: false }, done: 'unlinkedUser',
     steps: ['看桌面小工具：「Not linked」，沒有 Link 按鈕', '從 All apps 開啟 MeetingRoom', '看說明文字，點視窗外關閉'], goal: '只看到說明，無法自己綁定' },
-  { g: '綁定空間', t: '管理員綁定空間', setup: { role: 'AMS admin', linked: false }, done: 'linked',
+  { g: '綁定空間', t: '管理員綁定空間', setup: { role: 'Admin', linked: false }, done: 'linked',
     steps: ['點「Not linked」小工具上的 Link 按鈕', 'Building 選 BQTW、Capacity 選 101+，看到沒結果', '按 Clear filters', '選 Room1 → Next → Link'], goal: '看到「Linked to Room1」，小工具變成 Current' },
-  { g: '綁定空間', t: '綁定時空間已不可用', setup: { role: 'AMS admin', linked: false, failLink: true }, done: 'linkFailOk',
+  { g: '綁定空間', t: '綁定時空間已不可用', setup: { role: 'Admin', linked: false, failLink: true }, done: 'linkFailOk',
     steps: ['開啟 → Link', '選 Room1 → Next → Link', '看到 Unable to link，按 OK', '確認 Room1 從列表消失'], goal: '回到選擇頁、列表已更新' },
 ];
 
@@ -891,7 +892,7 @@ function onTitle(input) {
 }
 
 // ── 側欄 ──
-$('role').innerHTML = ROLES.map(r => `<option>${r}</option>`).join('');
+$('role').innerHTML = ROLE_GROUPS.map(([g, rs]) => `<optgroup label="${g}">${rs.map(r => `<option>${r}</option>`).join('')}</optgroup>`).join('');
 const RSEC = [['開啟與首頁', 0], ['Book a meeting', 1], ['Link room or space', 1], ['桌面小工具', 0], ['UI Flow／GUI 對不上或沒寫', 0]];
 const RULE_SEC = [0, 0, 0, 0, 1, 1, 0, 1, 1, 1, 1, 1, 2, 2, 1, 1, 2, 2, 2, 1, 3, 3, 3, 2, 3, 3, 4, 0];
 const EVN = { rule: 'UI Flow', guess: '推定', open: '待決定', done: '已定案' };
